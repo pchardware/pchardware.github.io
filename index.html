@@ -1347,6 +1347,9 @@ function dlSet(pk){try{if(pk)OS.setItem("dlv","pk");else OS.removeItem("dlv")}ca
 function tvL(){return(M.Ship&&Array.isArray(M.Ship.trips)?M.Ship.trips:[]).filter(function(t){return t&&t.n&&Array.isArray(t.days)&&t.days.length})}
 function tvNext(t){var n=etNow();for(var i=0;i<8;i++)if(t.days.indexOf(etDay(i).getDay())>=0&&(i||n<(+t.cut||0)))return i;return null}
 function tvFor(a){return a&&a.p&&a.m?tvL().filter(function(t){return t.p==a.p&&t.m==a.m&&t.price!=null})[0]||null:null}
+
+
+function tvPr(T){var E=T&&tvHave(adGet(),tvSel(T));return E&&E.price!=null?+E.price:+(T&&T.price)||0}
 function tvPk(){return tvL().filter(function(t){return t.pk!=null})[0]||null}
  
 function tvMd(){try{return OS.getItem("dlt")||""}catch(e){return""}}
@@ -1358,7 +1361,7 @@ function tvPkFor(a){var q=tvPk();return q&&a&&a.p&&a.p==q.p?q:null}
  
 function tvCur(tot,pk){var md=tvMd(),a=adGet(),T=pk?null:tvFor(a),Q=pk?null:tvPkFor(a),rg="";
  if(T){var tE=tvHave(a,tvSel(T));if(tE===undefined||(tE&&tE.out))T=null}
- if(T||Q){var s0=shOf(tot,a),v0=s0?null:shVar(tot,a);if(T&&(s0?s0.p<=+T.price:v0?v0.lo<=+T.price:false))T=null;rg=s0?(s0.p?money(s0.p):"Gratis"):v0?shRgT(v0):"Se acuerda"}
+ if(T||Q){var s0=shOf(tot,a),v0=s0?null:shVar(tot,a);if(T&&(s0?s0.p<=tvPr(T):v0?v0.lo<=tvPr(T):false))T=null;rg=s0?(s0.p?money(s0.p):"Gratis"):v0?shRgT(v0):"Se acuerda"}
  return{T:T,Q:Q,A:!!T&&md=="1",K:Q&&md=="2"?Q:null,rg:rg}}
 
 
@@ -2944,7 +2947,7 @@ function cartView(){
  var pk=dlOff()&&dlPk(),D=pk||COMO?null:etDest(),ad=D?D.a:adGet(),sh=pk?null:shOf(tot,ad),gq=gOk(ad.g)?ptHave(ad.g):undefined;
   
  var tvC=tvCur(tot,pk),tvT=tvC.T,tvA=tvC.A,tvK=tvC.K;
- if(tvA)sh={n:tvT.n,p:+tvT.price,v:1,tv:1};
+ if(tvA)sh={n:tvT.n,p:tvPr(tvT),v:1,tv:1};
  var sV=pk||sh||COMO||!(M.Ship&&M.Ship.geo)?null:shVar(tot,ad);    
  var sP0=sh?sh.p:null,sOv=PR&&!pk&&(sh||!COMO&&M.Ship&&M.Ship.geo)?PR("@s"):null;if(sOv!=null){prN++;if(sh)sh=Object.assign({},sh,{p:sOv})}
  function pE(x){return PR?'<span class="czpe" data-vpr="@s" role="button" aria-label="Cambiar el precio">'+x+"</span>":x}
@@ -3005,7 +3008,7 @@ function cartView(){
  if(tvT||tvQ){var sd=!tvA&&!tvK,rOk=eA&&E!==undefined&&(E||eQ),rS=rOk?[etT].concat(sd?etS:[]):[eA&&E===undefined?"…":"Fecha y hora se acuerdan con el pedido"];
   if(sd&&eA&&E!==undefined)rS.push('<button type="button" class="tvh" id="etCh">'+(eQ?"Cambiar horario":"Elegir horario")+"</button>");
   tvB='<div role="radiogroup" aria-label="Envío">'+tvRow(0,sd,"Estándar",rS,sd?pE(sOv!=null?money(sOv):tvC.rg):tvC.rg,sd&&sOv==null&&tvC.rg=="Gratis"?"czg":"")+
-   (tvT?tvRow(1,tvA,"Económico",[(function(){var x=esc(tvTxt(tvT)),E=tvHave(adGet(),tvSel(tvT));return E&&!E.r?'<small class="tvno">'+x+"</small>":x})(),tvA?'<button type="button" class="tvh" id="tvCh">'+(rw0()?"Cambiar horario":"Elegir horario")+"</button>":""],tvA?pE(money(sh.p)):money(+tvT.price||0)):"")+
+   (tvT?tvRow(1,tvA,"Económico",[(function(){var x=esc(tvTxt(tvT)),E=tvHave(adGet(),tvSel(tvT));return E&&!E.r?'<small class="tvno">'+x+"</small>":x})(),tvA?'<button type="button" class="tvh" id="tvCh">'+(rw0()?"Cambiar horario":"Elegir horario")+"</button>":""],tvA?pE(money(sh.p)):money(tvPr(tvT))):"")+
    (tvQ?tvRow(2,!!tvK,"Recoger en "+esc(tvQ.n),[esc(etC(tvWhen(tvQ,tvQ.pat)))].concat(tvK?["Te indicamos dónde por WhatsApp"]:[]),tvK?pE(money(kP)):money(+tvQ.pk||0)):"")+"</div>";etB=""}
  if(tvP)tvB='<div role="radiogroup" aria-label="Dónde recoger">'+tvRow(0,!tvK,"Recoger en el local",["Te indicamos dónde por WhatsApp"],"Gratis","czg")+
   tvRow(1,!!tvK,"Recoger en "+esc(tvP.n),[esc(etC(tvWhen(tvP,tvP.pat)))].concat(tvK?["Te indicamos dónde por WhatsApp"]:[]),money(+tvP.pk||0))+"</div>";
@@ -3168,7 +3171,7 @@ function order(){if(PYBAD)return pyNo();
  T("wa","pedido");items.forEach(function(x){T("ord",x.id)});tCk("con");tCk("ver");tCk("pedido");
  var so=tOrig;try{so=so||sessionStorage.getItem("ts")||"";localStorage.setItem("co",cSig())}catch(e){}if(so)T("so",so,true);
  var mt=mtOn()?mtOf(ci):null,mo=mt&&PR?PR("@m"):null;if(mo!=null)mt=Object.assign({},mt,{p:mo});else if(mt&&!(mt.p>0))mt=null;if(mt)t+="\nMontaje ("+mtTxt(mt,1)+"): $"+mt.p;
- var pk=dlOff()&&dlPk(),D=pk?null:etDest(),ad=pk?{}:D.a,sh=pk?null:shOf(tot,ad),e0=etSel(),A1=pk?{}:adGet(),A2=!pk&&etOn(e0)?adAlt():null,so=PR&&!pk?PR("@s"):null;var tvC=tvCur(tot,pk),tvK=tvC.K;if(tvK){sh=null;D={a:{},s:{},E:undefined,i:0};ad={};A1={};A2=null}if(tvC.A){D={a:adGet(),s:{},E:undefined,i:0};ad=D.a;A2=null;sh={n:tvC.T.n+", económico",p:+tvC.T.price,v:1}}
+ var pk=dlOff()&&dlPk(),D=pk?null:etDest(),ad=pk?{}:D.a,sh=pk?null:shOf(tot,ad),e0=etSel(),A1=pk?{}:adGet(),A2=!pk&&etOn(e0)?adAlt():null,so=PR&&!pk?PR("@s"):null;var tvC=tvCur(tot,pk),tvK=tvC.K;if(tvK){sh=null;D={a:{},s:{},E:undefined,i:0};ad={};A1={};A2=null}if(tvC.A){D={a:adGet(),s:{},E:undefined,i:0};ad=D.a;A2=null;sh={n:tvC.T.n+", económico",p:tvPr(tvC.T),v:1}}
  if(sh&&so!=null)sh=Object.assign({},sh,{p:so});if(mt)tot+=mt.p;if(tvK){var kp=so!=null?so:+tvK.pk||0;t+="\nRecoger en "+tvK.n+": $"+kp;tot+=kp}else if(sh){t+="\nEnvío ("+sh.n+(sh.v>1?", "+sh.v+" viajes":"")+"): "+(sh.p?"$"+sh.p:"gratis");tot+=sh.p}
  else if(!pk&&so!=null){t+="\nEnvío"+(ad.m?" ("+ad.m+")":"")+": "+(so?"$"+so:"gratis");tot+=so}
  else{var sV=pk?null:shVar(tot,ad);if(sV)t+="\nEnvío ("+ad.m+(sV.v>1?", "+sV.v+" viajes":"")+"): "+(sV.lo==sV.hi?"$"+sV.lo:"de $"+sV.lo+" a $"+sV.hi)+" según el lugar, se confirma"}
