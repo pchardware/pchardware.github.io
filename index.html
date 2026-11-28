@@ -1368,13 +1368,15 @@ function tvCur(tot,pk){var md=tvMd(),a=adGet(),T=pk?null:tvFor(a),Q=pk?null:tvPk
 
 function tvDates(t){var f=tvNext(t),o=[];if(f==null)return o;for(var i=f;i<f+7;i++)o.push(i);return o}
 function tvEnd(){return 1200}
-var TVV={},TVQ={};
+var TVV={},TVQ={},TVL={};
+ 
+function tvLim(a,d){var L=etKey(a)&&TVL[etKey(a)+"/"+d];return L&&L.lo!=null&&L.hi!=null&&L.lo<=L.hi?L:null}
 function tvCk(a,s){return etKey(a)+"/tv/"+s.d+"/"+s.a+"/"+s.b}
 function tvHave(a,s){var e=etKey(a)&&TVV[tvCk(a,s)];return e&&Date.now()-e.at<3e5?e.d:undefined}
 function tvGet(a,s){var k=tvCk(a,s);if(!etKey(a)||!(M.Auth&&M.Auth.url)||s.d==null)return Promise.resolve(null);if(TVQ[k])return TVQ[k];
  var b=gOk(a.g)?{lat:+a.g[0],lon:+a.g[1]}:{p:a.p,m:a.m};b.tv=1;b.d=s.d;if(s.a!=null)b.a=s.a;if(s.b!=null)b.b=s.b;
  return(TVQ[k]=fetch(M.Auth.url+"/entrega",{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.ok?r.json():null})
-  .then(function(d){delete TVQ[k];TVV[k]={at:Date.now(),d:d&&("r" in d)?d:null};return TVV[k].d}).catch(function(){delete TVQ[k];return null}))}
+  .then(function(d){delete TVQ[k];if(d&&d.lim)TVL[etKey(a)+"/"+s.d]=d.lim;TVV[k]={at:Date.now(),d:d&&("r" in d)?d:null};return TVV[k].d}).catch(function(){delete TVQ[k];return null}))}
 function tvR(r){return etDn(r.d)+", "+(r.b!=null?(r.a!=null?"entre "+etAt(r.a)+" y "+etAt(r.b):"antes de "+etAt(r.b)):"a partir de "+etAt(r.a))}
 function tvSel(t){var o=null;try{o=JSON.parse(OS.getItem("tvh")||"null")}catch(e){}o=o&&typeof o=="object"?o:{};var L=tvDates(t),d=null;
  if(o.f){var x=Math.round((new Date(o.f+"T12:00:00")-etDay(0))/864e5);if(L.indexOf(x)>=0)d=x}if(d==null)d=L.length?L[0]:null;
@@ -1396,15 +1398,22 @@ function tvSheet(t){var ov=document.createElement("div"),tch=false,snap=rw();ov.
  function opts(v,lo,hi){var h="";for(var m=lo;m<=hi;m+=15)h+='<option value="'+m+'"'+(m==v?" selected":"")+">"+etHm(m)+"</option>";return h}
  function draw(){var s=tvSel(t),A=480,Z=tvEnd(t),days=tvDates(t).map(function(i){var nm=etDn(i).replace(/^el /,"");return'<option value="'+i+'"'+(i==s.d?" selected":"")+">"+nm.charAt(0).toUpperCase()+nm.slice(1)+"</option>"}).join("");
   var K=[["","Lo antes posible"],["b","Antes de"],["a","Después de"],["e","Entre"]].map(function(x){return'<button type="button" data-k="'+x[0]+'" class="'+(s.k==x[0]?"on":"")+'" aria-pressed="'+(s.k==x[0])+'">'+x[1]+"</button>"}).join("");
+  
+
+
+  var L=tvLim(adGet(),s.d);if(L){A=L.lo;Z=L.hi;var s0=JSON.stringify(s);
+   if(s.k=="a")s.a=Math.max(A,Math.min(Z,s.a));if(s.k=="b")s.b=Math.max(A,Math.min(Z,s.b));
+   if(s.k=="e"){s.a=Math.max(A,Math.min(Math.max(A,Z-15),s.a));s.b=Math.max(s.a+15,Math.min(Z,s.b))}
+   if(JSON.stringify(s)!==s0){tvSave(s);if(!tch)snap=rw()}}
   var E=tvHave(adGet(),s);if(E===undefined)tvGet(adGet(),s).then(function(){if(ov.parentNode)draw()});
   var RR=E===undefined?'<p class="etr etw">Calculando…</p>':E&&E.r?'<p class="etr">'+IC.clock+"<span>"+(E.r.d>s.d?"Ese día no da tiempo. ":"")+"Llega <b>"+esc(tvR(E.r))+"</b></span></p>":
    '<p class="etr etd">'+IC.clock+"<span>"+(s.k?"A esa hora no llega. <b>"+esc(tvWin(E,s))+"</b>":"Ninguno de esos días llega")+"</span></p>";
-  var T=s.k=="b"?'<div class="ettm"><select data-t="b" aria-label="Antes de">'+opts(s.b,A+15,Z)+"</select></div>":
-   s.k=="a"?'<div class="ettm"><select data-t="a" aria-label="Después de">'+opts(s.a,A,Z-15)+"</select></div>":
-   s.k=="e"?'<div class="ettm"><select data-t="a" aria-label="Desde">'+opts(s.a,A,Z-15)+'</select><span>y</span><select data-t="b" aria-label="Hasta">'+opts(s.b,s.a+15,Z)+"</select></div>":"";
+  var T=s.k=="b"?'<div class="ettm"><select data-t="b" aria-label="Antes de">'+opts(s.b,L?A:A+15,Z)+"</select></div>":
+   s.k=="a"?'<div class="ettm"><select data-t="a" aria-label="Después de">'+opts(s.a,A,L?Z:Z-15)+"</select></div>":
+   s.k=="e"?'<div class="ettm"><select data-t="a" aria-label="Desde">'+opts(s.a,A,Math.max(A,Z-15))+'</select><span>y</span><select data-t="b" aria-label="Hasta">'+opts(s.b,s.a+15,Math.max(Z,s.a+15))+"</select></div>":"";
   ov.innerHTML='<div class="adbx" role="dialog" aria-modal="true" aria-label="Horario de entrega"><div class="adhd"><b>Horario de entrega</b><button type="button" class="adcl" aria-label="Cerrar">'+IC.x+"</button></div>"+
    '<div class="etg"><small>Día</small><select data-t="d" aria-label="Día">'+days+"</select></div>"+
-   '<div class="etg"><small>Hora</small><div class="etk">'+K+"</div>"+T+"</div>"+
+   '<div class="etg"><small>Hora'+(L?" · ese día de "+etHm(A)+" a "+etHm(Z):"")+'</small><div class="etk">'+K+"</div>"+T+"</div>"+
    RR+
    '<div class="adft"><button type="button" class="btn etok" data-ok>Listo</button></div></div>'}
  function close(keep){if(!keep&&dirty())try{if(snap==null)OS.removeItem("tvh");else OS.setItem("tvh",snap)}catch(e){}
