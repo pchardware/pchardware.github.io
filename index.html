@@ -769,6 +769,9 @@ button.sv{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .nsls button>span{flex:1;min-width:0}.nsls button small{margin-left:8px;font-size:12.5px;font-weight:400;color:var(--mut);opacity:.8}.nsls button.on{background:var(--soft);font-weight:600}.nsls button:disabled{opacity:.4;cursor:default}
 .nsls button svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nsic{display:inline-flex;flex:none;color:var(--mut)}.nsel>span .nsic{vertical-align:-3px;margin-right:8px}.nsls button .nsic{margin-right:10px;vertical-align:-3px}
+.nsls [hidden]{display:none!important}.nsq{position:sticky;top:-8px;z-index:1;background:var(--card);padding:4px 12px 8px}.nsov.w .nsq{top:-4px;padding:6px 8px}
+.nsq input{width:100%;box-sizing:border-box;height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:16px;outline:none}.nsq input:focus{border-color:var(--ink)}.nsov.w .nsq input{height:34px;font-size:14.5px}
+.nsls button.hi{background:var(--soft)}.nsls .nsno{padding:12px 16px;color:var(--mut);font-size:14px}
 .nsel .nsic svg,.nsls button .nsic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nsel .nsic svg.fl,.nsls button .nsic svg.fl{fill:currentColor;stroke:none}
 
 #intro{display:none}
@@ -1632,8 +1635,8 @@ function adForm(e,opt){var ro=!!COMO,dis=ro?" disabled":"",X=opt.alt?1:0,A0=ro?(
    '<div class="adsr"><div class="adsi adsq"><input type="search" data-sq enterkeyhint="search" maxlength="300" autocomplete="off" placeholder="Ej. 23 / C y D, Vedado" aria-label="Buscar la dirección">'+
    '<button type="button" class="adb" data-srb aria-label="Buscar">'+IC.search+"</button></div>"+'<div class="adsl" hidden></div></div>')+
    '<div class="admap" hidden></div><div class="adps" hidden></div>':"")+
-  (P.length?'<label>Provincia</label><select data-ad="p"'+dis+">"+op(P,ap)+'</select><p class="an" data-ad="n">'+esc(shNote(ap))+
-   '</p><label>Municipio</label><select data-ad="m"'+dis+">"+op(G[ap]||[],a.m,ap)+'</select><div data-ad="zw">'+zw(ap,a.m,a.z)+"</div>":"")+
+  (P.length?'<label>Provincia</label><select data-ad="p" data-find'+dis+">"+op(P,ap)+'</select><p class="an" data-ad="n">'+esc(shNote(ap))+
+   '</p><label>Municipio</label><select data-ad="m" data-find'+dis+">"+op(G[ap]||[],a.m,ap)+'</select><div data-ad="zw">'+zw(ap,a.m,a.z)+"</div>":"")+
    
    
   '<label>Dirección</label><div class="adtw'+(pt&&!ro?" sch":"")+'"><textarea data-ad="d" maxlength="300"'+dis+' placeholder="'+(ro?"Sin dirección":"Calle, número, entre calles, referencias")+'">'+esc(a.d||"")+"</textarea>"+
@@ -3331,18 +3334,35 @@ var VAL=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value"),IDX
 function lab(s){if(s.id){var f=document.querySelector('label[for="'+s.id+'"]');if(f)return f}return s.closest("label")}
 function title(s){if(s.getAttribute("aria-label"))return s.getAttribute("aria-label");var l=lab(s),sp=l&&(l.querySelector(":scope>span")||l);return sp?sp.textContent:(s.title||"")}
 function paint(s){var b=s._nsel;if(!b||!b.firstChild)return;var o=s.options[IDX.get.call(s)];b.firstChild.innerHTML=(o&&!isPh(o)?IC(o):"")+E(o?o.text:"—");b.firstChild.className=!o||isPh(o)||o.value===""?"ph":"";b.disabled=s.disabled}
+
+
+
+function srch(s,ov,opts,wide){if(!s.hasAttribute("data-find")&&opts.length<12)return;var P=ov.firstChild,
+ FN=function(x){return String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()},
+ d=document.createElement("div");d.className="nsq";d.innerHTML='<input type="search" autocomplete="off" enterkeyhint="go" placeholder="Escribe para buscar" aria-label="Buscar">';
+ var tt=P.querySelector(".tt");P.insertBefore(d,tt?tt.nextSibling:P.children[1]);var q=d.firstChild,no=document.createElement("div");no.className="nsno";no.textContent="Sin resultados";no.hidden=true;P.appendChild(no);
+ var R=[].slice.call(P.querySelectorAll("button[data-i]")),act=null,
+  vis=function(){return R.filter(function(r){return!r.hidden&&!r.disabled})},
+  hi=function(r){if(act)act.classList.remove("hi");act=r||null;if(act){act.classList.add("hi");act.scrollIntoView({block:"nearest"})}};
+ q.oninput=function(){var f=FN(q.value.trim());R.forEach(function(r){r.hidden=!!f&&FN(opts[+r.getAttribute("data-i")].text).indexOf(f)<0});
+  [].forEach.call(P.querySelectorAll(".gh,.nssep"),function(g){var x=g.nextElementSibling,y=false;while(x&&x.tagName=="BUTTON"){if(!x.hidden)y=true;x=x.nextElementSibling}g.hidden=!y});
+  var v=vis();no.hidden=R.some(function(r){return!r.hidden});hi(f?v[0]:null);if(!f)P.scrollTop=0};
+ q.onkeydown=function(e){var v=vis(),i=v.indexOf(act);if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(v.length)hi(v[e.key=="ArrowDown"?Math.min(v.length-1,i+1):Math.max(0,i-1)])}
+  else if(e.key=="Enter"){e.preventDefault();var r=act||(v.length==1?v[0]:null);if(r)r.click()}};
+ if(wide)setTimeout(function(){try{q.focus({preventScroll:true})}catch(x){}},0);
+ else{var V=window.visualViewport;if(V){var fit=function(){ov.style.bottom="auto";ov.style.top=V.offsetTop+"px";ov.style.height=V.height+"px"};V.addEventListener("resize",fit);V.addEventListener("scroll",fit);ov._off=function(){V.removeEventListener("resize",fit);V.removeEventListener("scroll",fit)}}}}
 function open(s){var b=s._nsel,cur=VAL.get.call(s),wide=matchMedia("(min-width: 600px) and (pointer: fine)").matches,h="",t=title(s),opts=[];
  [].forEach.call(s.children,function(c){var add=function(o){if(isPh(o))return;opts.push(o);var on=o.value===cur&&o.selected;
    h+='<button type="button" role="option" data-i="'+(opts.length-1)+'"'+(on?' class="on" aria-selected="true"':"")+(o.disabled&&!on?" disabled":"")+"><span>"+IC(o)+E(o.text)+(o.getAttribute("data-n")?"<small>"+E(o.getAttribute("data-n"))+"</small>":"")+"</span>"+(on?OK:"")+"</button>"};
   if(c.tagName=="OPTGROUP"){var ch=[].filter.call(c.children,function(o){return!isPh(o)});if(ch.length){h+=c.label===""?'<div class="nssep" role="separator"></div>':'<div class="gh">'+E(c.label)+"</div>";ch.forEach(add)}}else if(c.tagName=="OPTION")add(c)});
  var ov=document.createElement("div");ov.className="nsov"+(wide?" w":"");
  ov.innerHTML='<div class="nsls" role="listbox"'+(t?' aria-label="'+E(t)+'"':"")+'><div class="hd"></div>'+(t?'<div class="tt">'+E(t)+"</div>":"")+h+"</div>";
- var close=function(){ov.remove();document.removeEventListener("keydown",key,true);removeEventListener("scroll",away,true);removeEventListener("resize",close);try{b.focus({preventScroll:true})}catch(x){}},
+ var close=function(){if(ov._off)ov._off();ov.remove();document.removeEventListener("keydown",key,true);removeEventListener("scroll",away,true);removeEventListener("resize",close);try{b.focus({preventScroll:true})}catch(x){}},
   key=function(e){if(e.key=="Escape"){e.stopPropagation();close()}},away=function(e){if(!ov.firstChild.contains(e.target))close()};
  ov.onclick=function(e){e.stopPropagation();var r=e.target.closest&&e.target.closest("button[data-i]");if(!r){if(!e.target.closest(".nsls"))close();return}if(r.disabled)return;
   var o=opts[+r.getAttribute("data-i")];close();if(o.selected)return;o.selected=true;paint(s);
   s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))};
- document.addEventListener("keydown",key,true);document.body.appendChild(ov);
+ document.addEventListener("keydown",key,true);document.body.appendChild(ov);srch(s,ov,opts,wide);
  if(wide){var L=ov.firstChild,r=b.getBoundingClientRect(),vh=innerHeight,vw=innerWidth,hh=Math.min(L.scrollHeight,360),bl=vh-r.bottom-12,ab=r.top-12,uw=bl<hh&&ab>bl,w=Math.max(r.width,200);L.style.cssText="position:fixed;left:"+Math.max(8,r.left)+"px;min-width:"+Math.min(w,vw-16)+"px;max-width:"+Math.max(Math.min(400,vw-16),Math.min(r.width,vw-16))+"px;max-height:"+Math.max(160,Math.min(360,uw?ab:bl))+"px;"+(uw?"bottom:"+(vh-r.top+4):"top:"+(r.bottom+4))+"px";var lw=L.offsetWidth;if(r.left+lw>vw-8)L.style.left=Math.max(8,r.right-lw)+"px";addEventListener("scroll",away,true);addEventListener("resize",close);ov.addEventListener("wheel",away,{passive:true})}
  var on=ov.querySelector("button.on"),P=ov.firstChild;if(on)P.scrollTop=on.offsetTop-P.clientHeight/2+on.offsetHeight/2}
 function up(){[].forEach.call(document.querySelectorAll("select:not([multiple]):not([data-nsel])"),function(s){s.setAttribute("data-nsel","");if(s._nsel)return;
