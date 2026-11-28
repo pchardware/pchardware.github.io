@@ -1783,7 +1783,7 @@ function adForm(e,opt){var ro=!!COMO,dis=ro?" disabled":"",X=opt.alt?1:0,A0=ro?(
  function adFmt(s){var t=String(s==null?"":s).replace(/[\s ]+/g," ").trim();if(!t)return t;
  t=t.replace(/\s*&\s*/g," y ").replace(/(\d)\s*y\s*(?=\d)/gi,"$1 y ")
   .replace(/\s*,?\s*(?:^|\s)(?:entre|entr|e\s*\/|e\.|btw)\s+/gi," / ").replace(/\s*\/\s*/g," / ")
-  .replace(/(^|[\s,])(?:#|n[º°o]\.?|no\.?|n[uú]m(?:ero)?\.?|nro\.?)\s*(?=\d)/gi,"$1#")
+  .replace(/(^|[\s,])(?:#|n[º°o]\.?|no\.?|n[uú]m(?:ero)?\.?|nro\.?)\s*(?=\d)/gi,"$1#").replace(/([^\s,#])#(?=\d)/g,"$1 #")
   .replace(/#(\d+)\s?([a-z])(?=\s|,|$)/gi,function(_,n,l){return"#"+n+l.toUpperCase()})
   .replace(/\s*,?\s*\b(?:esquina|esq)\b\.?\s*/gi," esq. ")
   .replace(/\b(?:apto|apartamento|apt)\b\.?\s*(?=\S)/gi,"Apto. ").replace(/\b(?:edif|edificio)\b\.?\s*(?=\S)/gi,"Edif. ")
