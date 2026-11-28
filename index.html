@@ -298,6 +298,7 @@ button.czi{cursor:pointer}.czi.czi0,.czi.czin{border-top:0}.czi.czin{min-height:
 .czit small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--mut)}
 .czit small .czpt{color:var(--ink2);font-weight:600}
 .czia{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.tvo{cursor:pointer}.tvr{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--mut);display:flex;align-items:center;justify-content:center}.tvo.on .tvr{border-color:var(--ink)}.tvo.on .tvr::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink)}.tvh{display:inline-block;margin-top:6px;padding:4px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .czia.czg{color:var(--ok)}.czia.czq{font-weight:500;color:var(--mut)}
 .czia.czoff{font-weight:400;color:var(--mut);opacity:.75}.czmc:not(.on) .czit b{font-weight:500;color:var(--ink2)}
 .czir{flex:none;display:flex;align-items:center;justify-content:center;width:18px;margin-left:-4px;color:var(--mut)}
@@ -1349,8 +1350,9 @@ function tvPk(){return tvL().filter(function(t){return t.pk!=null})[0]||null}
 function tvOn(){try{return OS.getItem("dlt")=="1"}catch(e){return false}}
 function tvSet(v){try{if(v)OS.setItem("dlt","1");else OS.removeItem("dlt")}catch(e){}}
  
-function tvCur(tot,pk){var T=pk?null:tvFor(adGet());if(T){var a=adGet(),s0=shOf(tot,a),v0=s0?null:shVar(tot,a);if(s0?s0.p<=+T.price:v0?v0.lo<=+T.price:false)T=null}
- return{T:T,A:!!T&&tvOn(),K:pk&&tvOn()?tvPk():null}}
+function tvCur(tot,pk){var T=pk?null:tvFor(adGet()),rg="";if(T){var a=adGet(),s0=shOf(tot,a),v0=s0?null:shVar(tot,a);if(s0?s0.p<=+T.price:v0?v0.lo<=+T.price:false)T=null;
+  rg=s0?(s0.p?money(s0.p):"Gratis"):v0?shRgT(v0):"Se acuerda"}
+ return{T:T,A:!!T&&tvOn(),K:pk&&tvOn()?tvPk():null,rg:rg}}
 function tvWhen(t,m){var d=tvNext(t);return d==null?"":etDn(d)+", desde "+etAt(+m||0)}
 function dlOff(){return!!(M.Ship&&(M.Ship.geo||shZones().length||M.Ship.areas))}
 function shNote(p){if(!p||!M.Ship||!M.Ship.prov||!Object.keys(M.Ship.prov).length)return"";var v=M.Ship.prov[p];
@@ -2869,7 +2871,7 @@ function cartView(){
  var pk=dlOff()&&dlPk(),D=pk||COMO?null:etDest(),ad=D?D.a:adGet(),sh=pk?null:shOf(tot,ad),gq=gOk(ad.g)?ptHave(ad.g):undefined;
   
  var tvC=tvCur(tot,pk),tvT=tvC.T,tvA=tvC.A,tvK=tvC.K;
- if(tvA){D=null;ad=adGet();sh={n:tvT.n,p:+tvT.price,v:1,tv:1};gq=gOk(ad.g)?ptHave(ad.g):undefined}
+ if(tvA)sh={n:tvT.n,p:+tvT.price,v:1,tv:1};
  var sV=pk||sh||COMO||!(M.Ship&&M.Ship.geo)?null:shVar(tot,ad);    
  var sP0=sh?sh.p:null,sOv=PR&&!pk&&(sh||!COMO&&M.Ship&&M.Ship.geo)?PR("@s"):null;if(sOv!=null){prN++;if(sh)sh=Object.assign({},sh,{p:sOv})}
  function pE(x){return PR?'<span class="czpe" data-vpr="@s" role="button" aria-label="Cambiar el precio">'+x+"</span>":x}
@@ -2903,8 +2905,8 @@ function cartView(){
  var dlB=dlOff()?'<div class="czeh"><div class="czdl" role="group" aria-label="Entrega"><button type="button" data-dl="0" class="'+(pk?"":"on")+'" aria-pressed="'+!pk+'">Envío</button><button type="button" data-dl="1" class="'+(pk?"on":"")+'" aria-pressed="'+pk+'">Recoger</button></div></div>':"";
  if(!pk&&gOk(ad.g)&&gq===undefined)ptGet(ad.g).then(function(){if(!$("vCart").hidden)cartView()});
   
- var eA=!pk&&!COMO&&!tvA&&!(gq&&gq.price==null)&&!!etKey(ad),E=eA?D.E:undefined,eS=D?D.s:etSel(),eQ=eS.d||eS.k,e0=etSel(),eO=eA&&etOn(e0);
- if(!pk&&!COMO&&!tvA)etLoad(function(){if(!$("vCart").hidden)cartView()});
+ var eA=!pk&&!COMO&&!(gq&&gq.price==null)&&!!etKey(ad),E=eA?D.E:undefined,eS=D?D.s:etSel(),eQ=eS.d||eS.k,e0=etSel(),eO=eA&&etOn(e0);
+ if(!pk&&!COMO)etLoad(function(){if(!$("vCart").hidden)cartView()});
   
  var eX=!eO?"":D.i?"<small>"+esc(etWin(e0.a,e0.b).replace(/^./,function(c){return c.toUpperCase()})+" en "+adNm(adGet()))+" no da tiempo</small>":
   "<small>Si no, "+esc(etWin(e0.x.a,e0.x.b)+" en "+adNm(adAlt()))+"</small>";
@@ -2921,13 +2923,23 @@ function cartView(){
  if(eX)etS.push(eX.replace(/^<small>|<\/small>$/g,""));
  var etB=eA&&E!==undefined&&(E||eQ)?czI({i:IC.clock,t:etT,s:etS,r:1,c:"czin",b:'id="etCh" aria-label="'+(eQ?"Cambiar horario":"Elegir horario")+'"'}):"";
   
- var tvG=pk?tvPk():tvT,tvB=tvG?'<div class="czeh"><div class="czdl" role="group" aria-label="'+(pk?"Dónde recoger":"Rapidez")+'"><button type="button" data-tv="0" class="'+(tvOn()?"":"on")+'" aria-pressed="'+!tvOn()+'">'+(pk?"El local":"Rápido")+'</button><button type="button" data-tv="1" class="'+(tvOn()?"on":"")+'" aria-pressed="'+tvOn()+'">'+esc(pk?tvG.s||tvG.n:"Económico")+" · "+money(+(pk?tvG.pk:tvG.price)||0)+"</button></div></div>":"";
- if(tvA)etB=czI({i:IC.clock,t:"Llega "+esc(tvWhen(tvT,tvT.at)),c:"czin"});
+ 
+
+ function tvRow(k,on,t,s,a,ac){return'<div class="czi tvo'+(on?" on":"")+'" role="radio" tabindex="0" aria-checked="'+on+'" data-tv="'+k+'"><span class="czic"><span class="tvr"></span></span><span class="czit"><b>'+t+"</b>"+
+  s.filter(Boolean).map(function(y){return y.charAt(0)=="<"?y:"<small>"+y+"</small>"}).join("")+'</span><span class="czia'+(ac?" "+ac:"")+'">'+a+"</span></div>"}
+ var tvB="",tvP=pk?tvPk():null;
+ if(tvT){var rOk=eA&&E!==undefined&&(E||eQ),rS=rOk?[etT].concat(tvA?[]:etS):[eA&&E===undefined?"…":"Fecha y hora se acuerdan con el pedido"];
+  if(!tvA&&eA&&E!==undefined)rS.push('<button type="button" class="tvh" id="etCh">'+(eQ?"Cambiar horario":"Elegir horario")+"</button>");
+  tvB='<div role="radiogroup" aria-label="Envío">'+tvRow(0,!tvA,"Rápido",rS,tvA?tvC.rg:pE(sOv!=null?money(sOv):tvC.rg),!tvA&&sOv==null&&tvC.rg=="Gratis"?"czg":"")+
+   tvRow(1,tvA,"Económico",["Llega "+esc(tvWhen(tvT,tvT.at))],tvA?pE(money(sh.p)):money(+tvT.price||0))+"</div>";etB=""}
+ if(tvP)tvB='<div role="radiogroup" aria-label="Dónde recoger">'+tvRow(0,!tvK,"Recoger en el local",["Te indicamos dónde por WhatsApp"],"Gratis","czg")+
+  tvRow(1,!!tvK,"Recoger en "+esc(tvP.n),[esc(etC(tvWhen(tvP,tvP.pat)))].concat(tvK?["Te indicamos dónde por WhatsApp"]:[]),money(+tvP.pk||0))+"</div>";
  var h='<div class="cartbox cz"><div class="czh"><h2>Tu cesta</h2><span class="czn">'+n+(n==1?" artículo":" artículos")+'</span><a class="czk" data-nav href="./">'+IC.l+"Seguir comprando</a></div>"+czUndo()+
   '<div class="lay2"><div class="box czl">'+rows+'<div class="czf"><button id="empty">'+IC.trash+"Vaciar la cesta</button></div></div>"+
   '<div class="side"><div class="box czs"><h3>Resumen del pedido</h3>'+
-  czI({i:IC.cart,t:"Artículos ("+n+")",a:money(tot),c:"czi0"})+mtB+dlB+tvB+
-  (tvK?czI({i:IC.shop,t:"Recoger en "+esc(tvK.n),s:[esc(etC(tvWhen(tvK,tvK.pat))),"Te indicamos dónde por WhatsApp"],a:money(+tvK.pk||0),c:"czin"}):
+  czI({i:IC.cart,t:"Artículos ("+n+")",a:money(tot),c:"czi0"})+mtB+dlB+
+  (tvP?tvB:
+   tvT?czI({i:IC.truck,t:(dlB?"":"Envío · ")+esc(ad.m||""),s:[gOk(ad.g)?adPt(ad):esc(ad.d||""),!tvA&&sV&&sOv==null?'<span class="czvr">'+IC.pin+"Marca el lugar en el mapa</span>":"",esc(dn)],r:adC,b:chB,c:dlB?"czin":""})+tvB:
    pk?czI({i:IC.shop,t:"Recoger en el local",s:["Te indicamos dónde por WhatsApp"],a:"Gratis",ac:"czg",c:dlB?"czin":""}):
    sh?czI({i:IC.truck,t:(dlB?"":"Envío · ")+esc(sh.n)+(sh.v>1?" · "+sh.v+" viajes":""),s:[adPt(ad),esc(dn)],a:pE(sh.p||sOv!=null?(sOv!=null&&sOv!=sP0?"<s>"+money(sP0||0)+"</s> ":"")+money(sh.p):"Gratis"),ac:sh.p||sOv!=null?"":"czg",r:adC,b:chB,c:dlB?"czin":""}):
    sV?czI({i:IC.truck,t:(dlB?"":"Envío · ")+esc(ad.m),s:[esc(ad.d||""),sOv!=null?"":'<span class="czvr">'+IC.pin+"Marca el lugar en el mapa</span>",esc(dn)],a:pE(sOv!=null?"<s>"+shRgT(sV)+"</s> "+money(sOv):shRgT(sV)),ac:sOv!=null?"":"czq",r:1,b:chB,c:dlB?"czin":""}):
@@ -2943,7 +2955,8 @@ function cartView(){
  if($("etCh"))$("etCh").onclick=function(){etSheet(adGet())};
  if($("mtB"))$("mtB").onclick=function(){mtSet(!mtOn());cartView()};
  [].forEach.call(v.querySelectorAll("[data-mxo]"),function(b){b.onclick=mtSheet});
- [].forEach.call(v.querySelectorAll("[data-tv]"),function(b){b.onclick=function(){if((b.getAttribute("data-tv")=="1")!=tvOn()){tvSet(b.getAttribute("data-tv")=="1");cartView()}}});
+ [].forEach.call(v.querySelectorAll("[data-tv]"),function(b){b.onclick=function(e){if(e&&e.target&&e.target.closest&&e.target.closest("#etCh"))return;if((b.getAttribute("data-tv")=="1")!=tvOn()){tvSet(b.getAttribute("data-tv")=="1");cartView()}};
+  b.onkeydown=function(e){if(e.key==" "||e.key=="Enter"){e.preventDefault();b.onclick(e)}}});
  [].forEach.call(v.querySelectorAll("[data-dl]"),function(b){b.onclick=function(){if((b.getAttribute("data-dl")=="1")!=dlPk()){dlSet(b.getAttribute("data-dl")=="1");cartView()}}});
   
  if(window.IntersectionObserver){if(czIO)czIO.disconnect();czIO=new IntersectionObserver(function(e){var b=v.querySelector(".czbar");if(b)b.classList.toggle("off",e[e.length-1].isIntersecting)});czIO.observe($("order"))}}
