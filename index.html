@@ -1352,8 +1352,6 @@ function tvSet(v){try{if(v)OS.setItem("dlt","1");else OS.removeItem("dlt")}catch
 function tvCur(tot,pk){var T=pk?null:tvFor(adGet());if(T){var a=adGet(),s0=shOf(tot,a),v0=s0?null:shVar(tot,a);if(s0?s0.p<=+T.price:v0?v0.lo<=+T.price:false)T=null}
  return{T:T,A:!!T&&tvOn(),K:pk&&tvOn()?tvPk():null}}
 function tvWhen(t,m){var d=tvNext(t);return d==null?"":etDn(d)+", desde "+etAt(+m||0)}
-function tvDays(t){var N=["domingos","lunes","martes","miércoles","jueves","viernes","sábados"],o=[1,2,3,4,5,6,0].filter(function(d){return t.days.indexOf(d)>=0}).map(function(d){return N[d]});
- return o.length>1?o.slice(0,-1).join(", ")+" y "+o[o.length-1]:o[0]}
 function dlOff(){return!!(M.Ship&&(M.Ship.geo||shZones().length||M.Ship.areas))}
 function shNote(p){if(!p||!M.Ship||!M.Ship.prov||!Object.keys(M.Ship.prov).length)return"";var v=M.Ship.prov[p];
  return v==1?"":v==2?"Entregas en "+p+": solo a veces, se confirma con el pedido":"Por ahora no hacemos entregas en "+p}
@@ -2924,12 +2922,12 @@ function cartView(){
  var etB=eA&&E!==undefined&&(E||eQ)?czI({i:IC.clock,t:etT,s:etS,r:1,c:"czin",b:'id="etCh" aria-label="'+(eQ?"Cambiar horario":"Elegir horario")+'"'}):"";
   
  var tvG=pk?tvPk():tvT,tvB=tvG?'<div class="czeh"><div class="czdl" role="group" aria-label="'+(pk?"Dónde recoger":"Rapidez")+'"><button type="button" data-tv="0" class="'+(tvOn()?"":"on")+'" aria-pressed="'+!tvOn()+'">'+(pk?"El local":"Rápido")+'</button><button type="button" data-tv="1" class="'+(tvOn()?"on":"")+'" aria-pressed="'+tvOn()+'">'+esc(pk?tvG.s||tvG.n:"Económico")+" · "+money(+(pk?tvG.pk:tvG.price)||0)+"</button></div></div>":"";
- if(tvA)etB=czI({i:IC.clock,t:"Llega "+esc(tvWhen(tvT,tvT.at)),s:["Viajes a "+esc(tvT.n)+" los "+tvDays(tvT)],c:"czin"});
+ if(tvA)etB=czI({i:IC.clock,t:"Llega "+esc(tvWhen(tvT,tvT.at)),c:"czin"});
  var h='<div class="cartbox cz"><div class="czh"><h2>Tu cesta</h2><span class="czn">'+n+(n==1?" artículo":" artículos")+'</span><a class="czk" data-nav href="./">'+IC.l+"Seguir comprando</a></div>"+czUndo()+
   '<div class="lay2"><div class="box czl">'+rows+'<div class="czf"><button id="empty">'+IC.trash+"Vaciar la cesta</button></div></div>"+
   '<div class="side"><div class="box czs"><h3>Resumen del pedido</h3>'+
   czI({i:IC.cart,t:"Artículos ("+n+")",a:money(tot),c:"czi0"})+mtB+dlB+tvB+
-  (tvK?czI({i:IC.shop,t:"Recoger en "+esc(tvK.n),s:[esc(etC(tvWhen(tvK,tvK.pat))),"Viajes los "+tvDays(tvK)+" · Te indicamos dónde por WhatsApp"],a:money(+tvK.pk||0),c:"czin"}):
+  (tvK?czI({i:IC.shop,t:"Recoger en "+esc(tvK.n),s:[esc(etC(tvWhen(tvK,tvK.pat))),"Te indicamos dónde por WhatsApp"],a:money(+tvK.pk||0),c:"czin"}):
    pk?czI({i:IC.shop,t:"Recoger en el local",s:["Te indicamos dónde por WhatsApp"],a:"Gratis",ac:"czg",c:dlB?"czin":""}):
    sh?czI({i:IC.truck,t:(dlB?"":"Envío · ")+esc(sh.n)+(sh.v>1?" · "+sh.v+" viajes":""),s:[adPt(ad),esc(dn)],a:pE(sh.p||sOv!=null?(sOv!=null&&sOv!=sP0?"<s>"+money(sP0||0)+"</s> ":"")+money(sh.p):"Gratis"),ac:sh.p||sOv!=null?"":"czg",r:adC,b:chB,c:dlB?"czin":""}):
    sV?czI({i:IC.truck,t:(dlB?"":"Envío · ")+esc(ad.m),s:[esc(ad.d||""),sOv!=null?"":'<span class="czvr">'+IC.pin+"Marca el lugar en el mapa</span>",esc(dn)],a:pE(sOv!=null?"<s>"+shRgT(sV)+"</s> "+money(sOv):shRgT(sV)),ac:sOv!=null?"":"czq",r:1,b:chB,c:dlB?"czin":""}):
@@ -3081,12 +3079,12 @@ function order(){if(PYBAD)return pyNo();
  T("wa","pedido");items.forEach(function(x){T("ord",x.id)});tCk("con");tCk("ver");tCk("pedido");
  var so=tOrig;try{so=so||sessionStorage.getItem("ts")||"";localStorage.setItem("co",cSig())}catch(e){}if(so)T("so",so,true);
  var mt=mtOn()?mtOf(ci):null,mo=mt&&PR?PR("@m"):null;if(mo!=null)mt=Object.assign({},mt,{p:mo});else if(mt&&!(mt.p>0))mt=null;if(mt)t+="\nMontaje ("+mtTxt(mt,1)+"): $"+mt.p;
- var pk=dlOff()&&dlPk(),D=pk?null:etDest(),ad=pk?{}:D.a,sh=pk?null:shOf(tot,ad),e0=etSel(),A1=pk?{}:adGet(),A2=!pk&&etOn(e0)?adAlt():null,so=PR&&!pk?PR("@s"):null;var tvC=tvCur(tot,pk),tvK=tvC.K;if(tvC.A){D={a:adGet(),s:{},E:undefined,i:0};ad=D.a;A2=null;sh={n:tvC.T.n+", con el viaje",p:+tvC.T.price,v:1}}
+ var pk=dlOff()&&dlPk(),D=pk?null:etDest(),ad=pk?{}:D.a,sh=pk?null:shOf(tot,ad),e0=etSel(),A1=pk?{}:adGet(),A2=!pk&&etOn(e0)?adAlt():null,so=PR&&!pk?PR("@s"):null;var tvC=tvCur(tot,pk),tvK=tvC.K;if(tvC.A){D={a:adGet(),s:{},E:undefined,i:0};ad=D.a;A2=null;sh={n:tvC.T.n+", económico",p:+tvC.T.price,v:1}}
  if(sh&&so!=null)sh=Object.assign({},sh,{p:so});if(mt)tot+=mt.p;if(tvK){t+="\nRecoger en "+tvK.n+": $"+(+tvK.pk||0);tot+=+tvK.pk||0}if(sh){t+="\nEnvío ("+sh.n+(sh.v>1?", "+sh.v+" viajes":"")+"): "+(sh.p?"$"+sh.p:"gratis");tot+=sh.p}
  else if(!pk&&so!=null){t+="\nEnvío"+(ad.m?" ("+ad.m+")":"")+": "+(so?"$"+so:"gratis");tot+=so}
  else{var sV=pk?null:shVar(tot,ad);if(sV)t+="\nEnvío ("+ad.m+(sV.v>1?", "+sV.v+" viajes":"")+"): "+(sV.lo==sV.hi?"$"+sV.lo:"de $"+sV.lo+" a $"+sV.hi)+" según el lugar, se confirma"}
  function adT(a,h){var x="";if(a.p||a.m||a.d)x+="\n"+h+[a.p,a.m,a.z,a.d].filter(Boolean).join(" · ");if(gOk(a.g))x+="\nUbicación: "+gLink(a.g);if(a.o)x+="\nObservación: "+a.o;return x}
- t+="\nTotal: $"+tot+" USD"+pyLine(tot);if(tvK)t+="\n\nEntrega: recoger en "+tvK.n+", "+tvWhen(tvK,tvK.pat);else if(pk)t+="\n\nEntrega: recoger en el local";t+="\n"+adT(A1,"Entrega: ");if(tvC.A)t+="\nLlega: "+tvWhen(tvC.T,tvC.T.at)+" (con el viaje)";if(t.slice(-1)=="\n")t=t.slice(0,-1);
+ t+="\nTotal: $"+tot+" USD"+pyLine(tot);if(tvK)t+="\n\nEntrega: recoger en "+tvK.n+", "+tvWhen(tvK,tvK.pat);else if(pk)t+="\n\nEntrega: recoger en el local";t+="\n"+adT(A1,"Entrega: ");if(tvC.A)t+="\nLlega: "+tvWhen(tvC.T,tvC.T.at);if(t.slice(-1)=="\n")t=t.slice(0,-1);
  var E=pk?undefined:D.E,eS=D?D.s:e0;
  if(A2){t+="\nHorario pedido: "+etAsk(e0)+"\n"+adT(A2,"Si no, "+etWin(e0.x.a,e0.x.b)+", en: ");
   if(E!==undefined){if(etDif(E,eS))t+="\n\nLlega: a coordinar, ¿se puede?";else if(E&&E.r)t+="\n\nLlega: "+etTxt(E.r)+(D.i?", a la otra dirección":"")}}
