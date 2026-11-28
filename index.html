@@ -1391,7 +1391,7 @@ function tvSave(s){try{if(s.d==null)OS.removeItem("tvh");else OS.setItem("tvh",J
 function tvWin(E,s){var L=E&&E.lim,d=etDn(s.d);d=d.charAt(0).toUpperCase()+d.slice(1);
  return L&&L.lo!=null&&L.hi!=null&&L.lo<=L.hi?d+" llega de "+etAt(L.lo)+" a "+etAt(L.hi):d+" no llega"}
 function tvTxt(t,s,w){s=s||tvSel(t);var E=tvHave(adGet(),s);if(E===undefined)return w?"Llega: …":"Llega …";if(E&&E.r)return(w?"Llega: ":"Llega ")+tvR(E.r);
- var q=etAsk(s);return w?"Horario pedido: "+q+" (a coordinar: ¿se puede? "+tvWin(E,s).toLowerCase()+")":s.k?q.charAt(0).toUpperCase()+q.slice(1)+" · lo coordinamos contigo":"Ninguno de esos días llega"}
+ var q=etAsk(s);return w?"Horario pedido: "+q+" (a coordinar: ¿se puede? "+tvWin(E,s).toLowerCase()+")":s.k?q.charAt(0).toUpperCase()+q.slice(1)+": no tenemos entrega a esa hora":"Ninguno de esos días llega"}
 function tvSheet(t){var ov=document.createElement("div"),tch=false,snap=rw();ov.className="adsh";
  function rw(){try{return OS.getItem("tvh")}catch(e){return null}}
  function dirty(){return tch&&rw()!==snap}
@@ -1404,8 +1404,8 @@ function tvSheet(t){var ov=document.createElement("div"),tch=false,snap=rw();ov.
   var L=tvLim(adGet(),s.d);
   var E=tvHave(adGet(),s);if(E===undefined)tvGet(adGet(),s).then(function(){if(ov.parentNode)draw()});
   var RR=E===undefined?'<p class="etr etw">Calculando…</p>':E&&E.r?'<p class="etr">'+IC.clock+"<span>"+(E.r.d>s.d?"Ese día no da tiempo. ":"")+"Llega <b>"+esc(tvR(E.r))+"</b></span></p>":
-   (s.k?'<p class="etr etd">'+IC.wa+"<span><b>"+esc(etAsk(s).charAt(0).toUpperCase()+etAsk(s).slice(1))+"</b>: ese horario lo coordinamos contigo."+
-    ' <a href="'+waUrl("Hola, ¿pueden entregarme un pedido "+etAsk(s)+"?")+'" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y buscamos cómo llegarte.</span></p>':
+   (s.k?'<p class="etr etd">'+IC.wa+"<span><b>"+esc(etAsk(s).charAt(0).toUpperCase()+etAsk(s).slice(1))+"</b>: no tenemos entrega a esa hora. Elige otro horario o"+
+    ' <a href="'+waUrl("Hola, ¿pueden entregarme un pedido "+etAsk(s)+"?")+'" target="_blank" rel="noopener">escríbenos por WhatsApp</a> para ver si se puede.</span></p>':
     '<p class="etr etd">'+IC.clock+"<span>Ninguno de esos días llega</span></p>");
   var T=s.k=="b"?'<div class="ettm"><select data-t="b" aria-label="Antes de">'+opts(s.b,A+15,Z)+"</select></div>":
    s.k=="a"?'<div class="ettm"><select data-t="a" aria-label="Después de">'+opts(s.a,A,Z-15)+"</select></div>":
