@@ -2930,7 +2930,7 @@ function cartView(){
  var tvB="",tvP=pk?tvPk():null;
  if(tvT){var rOk=eA&&E!==undefined&&(E||eQ),rS=rOk?[etT].concat(tvA?[]:etS):[eA&&E===undefined?"…":"Fecha y hora se acuerdan con el pedido"];
   if(!tvA&&eA&&E!==undefined)rS.push('<button type="button" class="tvh" id="etCh">'+(eQ?"Cambiar horario":"Elegir horario")+"</button>");
-  tvB='<div role="radiogroup" aria-label="Envío">'+tvRow(0,!tvA,"Rápido",rS,tvA?tvC.rg:pE(sOv!=null?money(sOv):tvC.rg),!tvA&&sOv==null&&tvC.rg=="Gratis"?"czg":"")+
+  tvB='<div role="radiogroup" aria-label="Envío">'+tvRow(0,!tvA,"Estándar",rS,tvA?tvC.rg:pE(sOv!=null?money(sOv):tvC.rg),!tvA&&sOv==null&&tvC.rg=="Gratis"?"czg":"")+
    tvRow(1,tvA,"Económico",["Llega "+esc(tvWhen(tvT,tvT.at))],tvA?pE(money(sh.p)):money(+tvT.price||0))+"</div>";etB=""}
  if(tvP)tvB='<div role="radiogroup" aria-label="Dónde recoger">'+tvRow(0,!tvK,"Recoger en el local",["Te indicamos dónde por WhatsApp"],"Gratis","czg")+
   tvRow(1,!!tvK,"Recoger en "+esc(tvP.n),[esc(etC(tvWhen(tvP,tvP.pat)))].concat(tvK?["Te indicamos dónde por WhatsApp"]:[]),money(+tvP.pk||0))+"</div>";
