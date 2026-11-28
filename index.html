@@ -1391,7 +1391,7 @@ function tvSave(s){try{if(s.d==null)OS.removeItem("tvh");else OS.setItem("tvh",J
 function tvWin(E,s){var L=E&&E.lim,d=etDn(s.d);d=d.charAt(0).toUpperCase()+d.slice(1);
  return L&&L.lo!=null&&L.hi!=null&&L.lo<=L.hi?d+" llega de "+etAt(L.lo)+" a "+etAt(L.hi):d+" no llega"}
 function tvTxt(t,s,w){s=s||tvSel(t);var E=tvHave(adGet(),s);if(E===undefined)return w?"Llega: …":"Llega …";if(E&&E.r)return(w?"Llega: ":"Llega ")+tvR(E.r);
- var q=etAsk(s);return w?"Horario pedido: "+q+" (a esa hora no llega; "+tvWin(E,s).toLowerCase()+")":s.k?"A esa hora no llega. "+tvWin(E,s):"Ninguno de esos días llega"}
+ var q=etAsk(s);return w?"Horario pedido: "+q+" (a coordinar: ¿se puede? "+tvWin(E,s).toLowerCase()+")":s.k?q.charAt(0).toUpperCase()+q.slice(1)+" · lo coordinamos contigo":"Ninguno de esos días llega"}
 function tvSheet(t){var ov=document.createElement("div"),tch=false,snap=rw();ov.className="adsh";
  function rw(){try{return OS.getItem("tvh")}catch(e){return null}}
  function dirty(){return tch&&rw()!==snap}
@@ -1401,19 +1401,18 @@ function tvSheet(t){var ov=document.createElement("div"),tch=false,snap=rw();ov.
   
 
 
-  var L=tvLim(adGet(),s.d);if(L){A=L.lo;Z=L.hi;var s0=JSON.stringify(s);
-   if(s.k=="a")s.a=Math.max(A,Math.min(Z,s.a));if(s.k=="b")s.b=Math.max(A,Math.min(Z,s.b));
-   if(s.k=="e"){s.a=Math.max(A,Math.min(Math.max(A,Z-15),s.a));s.b=Math.max(s.a+15,Math.min(Z,s.b))}
-   if(JSON.stringify(s)!==s0){tvSave(s);if(!tch)snap=rw()}}
+  var L=tvLim(adGet(),s.d);
   var E=tvHave(adGet(),s);if(E===undefined)tvGet(adGet(),s).then(function(){if(ov.parentNode)draw()});
   var RR=E===undefined?'<p class="etr etw">Calculando…</p>':E&&E.r?'<p class="etr">'+IC.clock+"<span>"+(E.r.d>s.d?"Ese día no da tiempo. ":"")+"Llega <b>"+esc(tvR(E.r))+"</b></span></p>":
-   '<p class="etr etd">'+IC.clock+"<span>"+(s.k?"A esa hora no llega. <b>"+esc(tvWin(E,s))+"</b>":"Ninguno de esos días llega")+"</span></p>";
-  var T=s.k=="b"?'<div class="ettm"><select data-t="b" aria-label="Antes de">'+opts(s.b,L?A:A+15,Z)+"</select></div>":
-   s.k=="a"?'<div class="ettm"><select data-t="a" aria-label="Después de">'+opts(s.a,A,L?Z:Z-15)+"</select></div>":
-   s.k=="e"?'<div class="ettm"><select data-t="a" aria-label="Desde">'+opts(s.a,A,Math.max(A,Z-15))+'</select><span>y</span><select data-t="b" aria-label="Hasta">'+opts(s.b,s.a+15,Math.max(Z,s.a+15))+"</select></div>":"";
+   (s.k?'<p class="etr etd">'+IC.wa+"<span><b>"+esc(etAsk(s).charAt(0).toUpperCase()+etAsk(s).slice(1))+"</b>: ese horario lo coordinamos contigo."+
+    ' <a href="'+waUrl("Hola, ¿pueden entregarme un pedido "+etAsk(s)+"?")+'" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y buscamos cómo llegarte.</span></p>':
+    '<p class="etr etd">'+IC.clock+"<span>Ninguno de esos días llega</span></p>");
+  var T=s.k=="b"?'<div class="ettm"><select data-t="b" aria-label="Antes de">'+opts(s.b,A+15,Z)+"</select></div>":
+   s.k=="a"?'<div class="ettm"><select data-t="a" aria-label="Después de">'+opts(s.a,A,Z-15)+"</select></div>":
+   s.k=="e"?'<div class="ettm"><select data-t="a" aria-label="Desde">'+opts(s.a,A,Z-15)+'</select><span>y</span><select data-t="b" aria-label="Hasta">'+opts(s.b,s.a+15,Z)+"</select></div>":"";
   ov.innerHTML='<div class="adbx" role="dialog" aria-modal="true" aria-label="Horario de entrega"><div class="adhd"><b>Horario de entrega</b><button type="button" class="adcl" aria-label="Cerrar">'+IC.x+"</button></div>"+
    '<div class="etg"><small>Día</small><select data-t="d" aria-label="Día">'+days+"</select></div>"+
-   '<div class="etg"><small>Hora'+(L?" · ese día de "+etHm(A)+" a "+etHm(Z):"")+'</small><div class="etk">'+K+"</div>"+T+"</div>"+
+   '<div class="etg"><small>Hora'+(L?" · ese día llega de "+etHm(L.lo)+" a "+etHm(L.hi):"")+'</small><div class="etk">'+K+"</div>"+T+"</div>"+
    RR+
    '<div class="adft"><button type="button" class="btn etok" data-ok>Listo</button></div></div>'}
  function close(keep){if(!keep&&dirty())try{if(snap==null)OS.removeItem("tvh");else OS.setItem("tvh",snap)}catch(e){}
