@@ -2854,6 +2854,9 @@ function pyLine(t){if(!pyOn())return"";var k=pySel(),q,m;
 
 
 
+
+
+
 function mtSt(){var c=getCart();if(c.mt&&typeof c.mt=="object")return c.mt;var o={};if(VAS||VC)return o;
  try{if(localStorage.getItem("mnt")=="1")o.on=1;var x=JSON.parse(localStorage.getItem("mntx")||"null");if(x&&typeof x=="object")o.x=x}catch(e){}return o}
 function mtPut(f){var c=getCart(),m=mtSt();f(m);c.mt=m;setCart(c);if(!VAS&&!VC)try{localStorage.removeItem("mnt");localStorage.removeItem("mntx")}catch(e){}}
@@ -2868,7 +2871,8 @@ function mtUnits(x,p){if(!x.u)return 1;try{var r=new RegExp(x.u,"i"),L=(p.Featur
  for(var i=0;i<L.length;i++){var m=r.exec(String(L[i])),n=m?parseInt(m.slice(1).filter(Boolean)[0],10):0;if(n>0)return n}}catch(e){}return 1}    
 function mtCount(items,ex){var P=mtParts(),c={};P.forEach(function(p){c[p.k]=0});
  items.forEach(function(i){var p=bySlug[i.productId],q=parseInt(i.qty,10)||0;if(!p||q<=0)return;
-  var h=P.filter(function(x){var s=x.subs?x.subs.indexOf(p.SubCategory)>=0:!!x.re;try{return s&&(!x.re||new RegExp(x.re,"i").test(p.Label))}catch(e){return false}})[0];
+  var h=P.filter(function(x){if(!x.subs&&!x.cats&&!x.re)return false;if(x.subs&&x.subs.indexOf(p.SubCategory)<0||x.cats&&x.cats.indexOf(p.Category)<0)return false;    
+   try{return!x.re||new RegExp(x.re,"i").test(p.Label)}catch(e){return false}})[0];
   if(h)c[h.k]+=q*mtUnits(h,p)});
  if(ex)Object.keys(ex).forEach(function(k){if(k in c)c[k]+=ex[k]});
  P.forEach(function(p){if(p.needs&&c[p.k]&&!p.needs.some(function(k){return c[k]}))c[p.needs[0]]=(c[p.needs[0]]||0)+c[p.k]});return c}
@@ -2892,15 +2896,15 @@ function mtTxt(m,mi){return[m.n,m.x?(mi?"piezas mías: ":"piezas tuyas: ")+m.x:"
 
 
 function mtXBox(){return'<div class="czmx"><button type="button" class="czch" data-mxo>'+(Object.keys(mtX()).length?"Cambiar piezas tuyas":"Añadir piezas tuyas")+"</button></div>"}
-function mtSheet(){var ov=document.createElement("div");ov.className="adsh";
+function mtSheet(on){var ov=document.createElement("div");ov.className="adsh";if(on!==1)on=0;
  function draw(){var ex=mtX(),m=mtOf(getCart().items);
   ov.innerHTML='<div class="adbx" role="dialog" aria-modal="true" aria-label="Piezas tuyas"><div class="adhd"><b>Piezas tuyas</b><button type="button" class="adcl" aria-label="Cerrar">'+IC.x+"</button></div>"+
-   '<p class="czmxh">Lo que traes tú y también quieres que montemos</p>'+mtParts().map(function(p){var n=ex[p.k]||0;
+   '<p class="czmxh">Lo que traes tú y también quieres que montemos</p>'+mtParts().filter(function(p){return+p.p>0}).map(function(p){var n=ex[p.k]||0;
     return'<div class="czmxr'+(n?"":" z")+'"><span>'+esc(p.n)+(p.unit?"<small>"+esc(p.unit)+"</small>":"")+'</span><em><button type="button" data-mx="'+esc(p.k)+':-1" aria-label="Menos"'+(n?"":" disabled")+'>−</button><b>'+n+
      '</b><button type="button" data-mx="'+esc(p.k)+':1" aria-label="Más">+</button></em></div>'}).join("")+
    '<div class="adft"><div class="czmxt"><span>Montaje</span><b>'+(m&&m.p>0?money(m.p):"—")+"</b></div>"+
    '<button type="button" class="btn etok">Listo</button></div></div>'}
- function close(){ov.remove();document.removeEventListener("keydown",key,true);document.body.classList.remove("adon");cartView()}
+ function close(){var m;ov.remove();document.removeEventListener("keydown",key,true);document.body.classList.remove("adon");if(on&&(m=mtOf(getCart().items))&&m.p>0)mtSet(1);cartView()}
  function key(ev){if(ev.key=="Escape"&&!document.querySelector(".nsov")&&ov===etTop()){ev.stopPropagation();close()}}
  ov.onclick=function(ev){var b=ev.target.closest&&ev.target.closest("[data-mx]");
   if(b){var a=b.getAttribute("data-mx").split(":"),ex=mtX();ex[a[0]]=Math.max(0,Math.min(99,(ex[a[0]]||0)+(+a[1])));if(!ex[a[0]])delete ex[a[0]];mtXSet(ex);draw();return}
@@ -2950,7 +2954,7 @@ function cartView(){
  function tx(s){return esc(String(s).replace(/\n\s*\n+/g,"\n").trim())}
   
  var tr=M.CartPayMethod&&!pyOn()?"<div>"+IC.cash+"<span><b>Forma de pago</b><span>"+tx(M.CartPayMethod)+"</span></span></div>":"";
- var mO=mtOn(),mA=mtOf(keep,!mO);mO=!!mA&&mO;var mS=mO&&mA.p>0?mA:null;    
+ var mO=mtOn(),mA=mtOf(keep,!mO);mO=!!mA&&mO&&(mA.p>0||!!PR&&PR("@m")!=null);if(!mO&&mtOn()&&mA)mA=mtOf(keep,1);var mS=mO&&mA.p>0?mA:null;        
  var mP0=mA?mA.p:0,mOv=mO&&mA&&PR?PR("@m"):null;if(mOv!=null){mA=Object.assign({},mA,{p:mOv});mS=mA;prN++}
  var pk=dlOff()&&dlPk(),D=pk||COMO?null:etDest(),ad=D?D.a:adGet(),sh=pk?null:shOf(tot,ad),gq=gOk(ad.g)?ptHave(ad.g):undefined;
   
@@ -2974,7 +2978,7 @@ function cartView(){
  
 
  var mX=mA&&(mO?mA:mtOf(keep)),mtP=mX&&mX.x?'<span class="czpt">'+(!mO&&mX.p>0?"Con piezas tuyas ("+esc(mX.x)+"): "+money(mX.p):"Piezas tuyas: "+esc(mX.x))+"</span>":"";
- var mtS=mO?(esc(mA.n)||(mtP?"":"Elige qué montar")):esc(mA&&(mA.p>0?"Te lo montamos por "+money(mA.p):mA.n||(mtP?"":"De piezas tuyas"))),mtA=mO&&mA&&(mA.p>0||mOv!=null)?'<span class="czia'+(PR?' czpe" data-vpr="@m" role="button" aria-label="Cambiar el precio':"")+'">'+(mOv!=null&&mOv!=mP0?"<s>"+money(mP0)+"</s> ":"")+money(mA.p)+"</span>":"";
+ var mtS=mO?(esc(mA.n)||(mtP?"":"Elige qué montar")):esc(mA&&(mA.p>0?"Te lo montamos por "+money(mA.p):mtP?"":"De piezas tuyas")),mtA=mO&&mA&&(mA.p>0||mOv!=null)?'<span class="czia'+(PR?' czpe" data-vpr="@m" role="button" aria-label="Cambiar el precio':"")+'">'+(mOv!=null&&mOv!=mP0?"<s>"+money(mP0)+"</s> ":"")+money(mA.p)+"</span>":"";
  var mtB=!mA?"":!mO?'<button type="button" class="czi czmc" role="checkbox" aria-checked="false" id="mtB"><span class="czic"><i></i></span><span class="czit">'+czT("Montaje",{s:[mtS,mtP]})+"</span>"+mtA+"</button>":
   '<div class="czi czim"><button type="button" class="czmc on" role="checkbox" aria-checked="true" id="mtB" aria-label="Montaje"><span class="czic"><i></i></span></button>'+
   '<button type="button" class="czmo" data-mxo aria-label="'+(Object.keys(mtX()).length?"Cambiar piezas tuyas":"Añadir piezas tuyas")+'"><span class="czit">'+czT("Montaje",{s:[mtS,mtP],r:1,a:mtA||null})+"</span>"+(mtA||'<span class="czir">'+IC.r+"</span>")+"</button></div>";
@@ -3040,7 +3044,7 @@ function cartView(){
   ship:tvK?{p:kP,p0:+tvK.pk||0,ovr:sOv!=null,n:"Recoger en "+tvK.n,v:1,prov:tvK.p||"",mun:tvK.m||"",dir:"",pk:1}:pk||!(sh||adC)?null:{p:shP,p0:sP0,ovr:sOv!=null,n:sh?sh.n:"",v:sh?sh.v:1,prov:ad.p||"",mun:ad.m||"",dir:ad.d||""},pay:TX&&TX.c?pyRows(gt):null,chg:TX&&TX.c?pyChg(gt):[],bad:PYBAD,acu:pyAcu(gt)});if(pyOn()){pyRate(function(){if(!$("vCart").hidden)cartView()});[].forEach.call(v.querySelectorAll("[data-py]"),function(b){b.onclick=function(){pySet(b.getAttribute("data-py"));cartView()}});[].forEach.call(v.querySelectorAll("[data-pyo]"),function(b){b.onclick=function(){pySheet(gt)}})}if($("adCh"))$("adCh").onclick=function(){adSheet(D&&D.i?1:0)};
  if($("etCh"))$("etCh").onclick=function(){etSheet(adGet())};
  if($("tvCh"))$("tvCh").onclick=function(){tvSheet(tvT)};
- if($("mtB"))$("mtB").onclick=function(){mtSet(!mtOn());cartView()};
+ if($("mtB"))$("mtB").onclick=function(){var m=mtOf(getCart().items);if(!mtOn()&&!(m&&m.p>0)){mtSheet(1);return}mtSet(!mtOn());cartView()};    
  [].forEach.call(v.querySelectorAll("[data-mxo]"),function(b){b.onclick=mtSheet});
  [].forEach.call(v.querySelectorAll("[data-tv]"),function(b){b.onclick=function(e){if(e&&e.target&&e.target.closest&&e.target.closest("#etCh,#tvCh"))return;var k=b.getAttribute("data-tv");if(k!=(tvMd()||"0")){tvSet(k);cartView()}};
   b.onkeydown=function(e){if(e.key==" "||e.key=="Enter"){e.preventDefault();b.onclick(e)}}});
