@@ -509,12 +509,20 @@ footer p{margin:0 0 6px;opacity:.7}
 .czmxh{margin:2px 0 8px;font-size:13.5px;color:var(--mut)}
 .czmxq{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.czmxq .czmxh{flex:1;min-width:0}
 .czmxc{flex:none;margin:0;padding:2px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.czmxg{margin:10px 0 2px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.czmxgr .czmxr{padding-left:12px}
+.czmxg{margin:12px 0 0;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.czmxgr .czmxr{padding-left:14px}
 .czmxt{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 12px;padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:600;color:var(--ink)}
 .czmxt b{font-variant-numeric:tabular-nums;text-align:right}
-.adbx .czmxr{min-height:40px;font-size:15px}
-.adbx .czmxr button{width:36px;height:36px}
+.adbx .czmxr{min-height:48px;font-size:15px;border-bottom:1px solid var(--line)}
+.adbx .czmxr:last-child{border-bottom:0}
+.adbx .czmxr em{gap:0;border-radius:999px;background:var(--soft)}
+.adbx .czmxr button{width:34px;height:34px;border-radius:999px;background:none;font-size:17px}
+.adbx .czmxr b{min-width:22px;font-weight:600}
+.adbx .czmxr.z b{color:var(--mut);font-weight:500}
+.adbx .czmxgr{margin:4px 0 2px;border-bottom:1px solid var(--line)}
+.adbx .czmxgr .czmxr:last-child{border-bottom:0}
+.adbx .czmxq{padding-bottom:6px;border-bottom:1px solid var(--line)}
+.adbx .czmxq .czmxh{margin:0}
 .czmx .czch{display:block;margin:2px 0 0;padding:0;border:0;background:none;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .czmxr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;font-size:14px;color:var(--ink)}
 .czmxr.z{color:var(--mut)}
@@ -2907,13 +2915,13 @@ function mtGroups(){var g={},o=[];mtParts().forEach(function(p){if(!(+p.p>0)||p.
   if(!g[sub]){g[sub]={sub:sub,cat:cat,ps:[]};o.push(sub)}g[sub].ps.push(p)});
  return subOrd("Componentes",o).map(function(k){return g[k]})}
 function mtSheet(on){var ov=document.createElement("div");ov.className="adsh";if(on!==1)on=0;var und=null;    
- function row(p,ex){var n=ex[p.k]||0;
-  return'<div class="czmxr'+(n?"":" z")+'"><span>'+esc(p.n)+(p.unit?"<small>"+esc(p.unit)+"</small>":"")+'</span><em><button type="button" data-mx="'+esc(p.k)+':-1" aria-label="Menos"'+(n?"":" disabled")+'>−</button><b>'+n+
+ function row(p,ex,g){var n=ex[p.k]||0,nm=p.n;if(g&&norm(nm).indexOf(norm(g)+"_")==0&&nm.length>g.length+1)nm=nm.slice(g.length+1);    
+  return'<div class="czmxr'+(n?"":" z")+'"><span>'+esc(nm)+(p.unit?"<small>"+esc(p.unit)+"</small>":"")+'</span><em><button type="button" data-mx="'+esc(p.k)+':-1" aria-label="Menos"'+(n?"":" disabled")+'>−</button><b>'+n+
    '</b><button type="button" data-mx="'+esc(p.k)+':1" aria-label="Más">+</button></em></div>'}
  function draw(){var ex=mtX(),m=mtOf(getCart().items),any=Object.keys(ex).length;
   ov.innerHTML='<div class="adbx" role="dialog" aria-modal="true" aria-label="Piezas tuyas"><div class="adhd"><b>Piezas tuyas</b><button type="button" class="adcl" aria-label="Cerrar">'+IC.x+"</button></div>"+
    '<div class="czmxq"><p class="czmxh">Lo que traes tú y también quieres que montemos</p>'+(any?'<button type="button" class="czmxc" data-mxc>Quitar todas</button>':und?'<button type="button" class="czmxc" data-mxu>Deshacer</button>':"")+"</div>"+
-   mtGroups().map(function(G){return G.ps.length>1?'<div class="czmxgr"><div class="czmxg">'+esc(G.sub)+"</div>"+G.ps.map(function(p){return row(p,ex)}).join("")+"</div>":row(G.ps[0],ex)}).join("")+
+   mtGroups().map(function(G){return G.ps.length>1?'<div class="czmxgr"><div class="czmxg">'+esc(G.sub)+"</div>"+G.ps.map(function(p){return row(p,ex,G.sub)}).join("")+"</div>":row(G.ps[0],ex)}).join("")+
    '<div class="adft"><div class="czmxt"><span>Montaje</span><b>'+(m&&m.p>0?money(m.p):"—")+"</b></div>"+
    '<button type="button" class="btn etok">Listo</button></div></div>'}
  function close(){var m;ov.remove();document.removeEventListener("keydown",key,true);document.body.classList.remove("adon");if(on&&(m=mtOf(getCart().items))&&m.p>0)mtSet(1);cartView()}
