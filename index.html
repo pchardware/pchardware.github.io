@@ -507,6 +507,10 @@ footer p{margin:0 0 6px;opacity:.7}
 .czmt b{flex:none;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .czmx{margin:0 0 8px;padding:0 12px}
 .czmxh{margin:2px 0 8px;font-size:13.5px;color:var(--mut)}
+.czmxq{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.czmxq .czmxh{flex:1;min-width:0}
+.czmxc{flex:none;margin:0;padding:2px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.czmxg{margin:10px 0 2px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.czmxgr .czmxr{padding-left:12px}
 .czmxt{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 12px;padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:600;color:var(--ink)}
 .czmxt b{font-variant-numeric:tabular-nums;text-align:right}
 .adbx .czmxr{min-height:40px;font-size:15px}
@@ -2896,18 +2900,28 @@ function mtTxt(m,mi){return[m.n,m.x?(mi?"piezas mías: ":"piezas tuyas: ")+m.x:"
 
 
 function mtXBox(){return'<div class="czmx"><button type="button" class="czch" data-mxo>'+(Object.keys(mtX()).length?"Cambiar piezas tuyas":"Añadir piezas tuyas")+"</button></div>"}
-function mtSheet(on){var ov=document.createElement("div");ov.className="adsh";if(on!==1)on=0;
- function draw(){var ex=mtX(),m=mtOf(getCart().items);
+
+
+
+function mtGroups(){var g={},o=[];mtParts().forEach(function(p){if(!(+p.p>0)||p.hide)return;var sub=(p.subs&&p.subs[0])||"",cat=(p.cats&&p.cats[0])||"Componentes";
+  if(!g[sub]){g[sub]={sub:sub,cat:cat,ps:[]};o.push(sub)}g[sub].ps.push(p)});
+ return subOrd("Componentes",o).map(function(k){return g[k]})}
+function mtSheet(on){var ov=document.createElement("div");ov.className="adsh";if(on!==1)on=0;var und=null;    
+ function row(p,ex){var n=ex[p.k]||0;
+  return'<div class="czmxr'+(n?"":" z")+'"><span>'+esc(p.n)+(p.unit?"<small>"+esc(p.unit)+"</small>":"")+'</span><em><button type="button" data-mx="'+esc(p.k)+':-1" aria-label="Menos"'+(n?"":" disabled")+'>−</button><b>'+n+
+   '</b><button type="button" data-mx="'+esc(p.k)+':1" aria-label="Más">+</button></em></div>'}
+ function draw(){var ex=mtX(),m=mtOf(getCart().items),any=Object.keys(ex).length;
   ov.innerHTML='<div class="adbx" role="dialog" aria-modal="true" aria-label="Piezas tuyas"><div class="adhd"><b>Piezas tuyas</b><button type="button" class="adcl" aria-label="Cerrar">'+IC.x+"</button></div>"+
-   '<p class="czmxh">Lo que traes tú y también quieres que montemos</p>'+mtParts().filter(function(p){return+p.p>0}).map(function(p){var n=ex[p.k]||0;
-    return'<div class="czmxr'+(n?"":" z")+'"><span>'+esc(p.n)+(p.unit?"<small>"+esc(p.unit)+"</small>":"")+'</span><em><button type="button" data-mx="'+esc(p.k)+':-1" aria-label="Menos"'+(n?"":" disabled")+'>−</button><b>'+n+
-     '</b><button type="button" data-mx="'+esc(p.k)+':1" aria-label="Más">+</button></em></div>'}).join("")+
+   '<div class="czmxq"><p class="czmxh">Lo que traes tú y también quieres que montemos</p>'+(any?'<button type="button" class="czmxc" data-mxc>Quitar todas</button>':und?'<button type="button" class="czmxc" data-mxu>Deshacer</button>':"")+"</div>"+
+   mtGroups().map(function(G){return G.ps.length>1?'<div class="czmxgr"><div class="czmxg">'+esc(G.sub)+"</div>"+G.ps.map(function(p){return row(p,ex)}).join("")+"</div>":row(G.ps[0],ex)}).join("")+
    '<div class="adft"><div class="czmxt"><span>Montaje</span><b>'+(m&&m.p>0?money(m.p):"—")+"</b></div>"+
    '<button type="button" class="btn etok">Listo</button></div></div>'}
  function close(){var m;ov.remove();document.removeEventListener("keydown",key,true);document.body.classList.remove("adon");if(on&&(m=mtOf(getCart().items))&&m.p>0)mtSet(1);cartView()}
  function key(ev){if(ev.key=="Escape"&&!document.querySelector(".nsov")&&ov===etTop()){ev.stopPropagation();close()}}
  ov.onclick=function(ev){var b=ev.target.closest&&ev.target.closest("[data-mx]");
-  if(b){var a=b.getAttribute("data-mx").split(":"),ex=mtX();ex[a[0]]=Math.max(0,Math.min(99,(ex[a[0]]||0)+(+a[1])));if(!ex[a[0]])delete ex[a[0]];mtXSet(ex);draw();return}
+  if(b){var a=b.getAttribute("data-mx").split(":"),ex=mtX();ex[a[0]]=Math.max(0,Math.min(99,(ex[a[0]]||0)+(+a[1])));if(!ex[a[0]])delete ex[a[0]];mtXSet(ex);und=null;draw();return}
+  if(ev.target.closest&&ev.target.closest("[data-mxc]")){und=mtX();mtXSet({});draw();return}    
+  if(ev.target.closest&&ev.target.closest("[data-mxu]")){if(und)mtXSet(und);und=null;draw();return}
   if(ev.target===ov||ev.target.closest&&ev.target.closest(".etok,.adcl"))close()};
  document.addEventListener("keydown",key,true);draw();document.body.appendChild(ov);document.body.classList.add("adon")}
 
