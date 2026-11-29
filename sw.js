@@ -14,9 +14,12 @@ function revalidate(k) {
     return c.match(k).then(function (old) {
       return fetch(k, { cache: "no-cache" }).then(function (res) {
         if (!res.ok || res.redirected) return res;
-        var a = old && old.headers.get("etag"), b = res.headers.get("etag");
-        return c.put(k, res.clone()).then(function () {
-          if (old && (!a || a !== b)) {
+        /* Se compara el CONTENIDO, no la huella (ETag): GitHub Pages cambia la huella de TODOS los archivos en cada
+           publicación aunque no cambien (29/nov/2026: cada publicación recargaba también los datos sin motivo). */
+        return Promise.all([old ? old.clone().text() : null, res.clone().text()]).then(function (t) {
+          return c.put(k, res.clone()).then(function () { return old && t[0] !== t[1]; });
+        }).then(function (diff) {
+          if (diff) {
             changed[k] = 1;
             return self.clients.matchAll({ includeUncontrolled: true }).then(function (cl) {
               cl.forEach(function (x) { x.postMessage({ t: "upd", url: k }); });
