@@ -627,6 +627,7 @@ footer p{margin:0 0 6px;opacity:.7}
 
 .adbx .adft{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));z-index:2;margin:12px -18px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -1px 0 var(--line)}
 .adbx .adft .czmxt{margin:0 0 10px;padding-top:0;border-top:0}
+.adbx .czmxn{margin:-6px 0 10px;font-size:13px;color:var(--mut)}
 @media(min-width:600px){.adbx .adft{bottom:-20px;margin-bottom:-20px;padding-bottom:20px}}
 .adbx .etok.nag{animation:etnag .45s}
 @keyframes etnag{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -2894,14 +2895,18 @@ function mtCost(p,n){var per=parseInt(p.per,10)||0;return(+p.p||0)*(per>1?Math.c
 
 
 
-function mtCalc(c){var P=mtParts(),cap=+(M.Mount&&M.Mount.cap)||0,cov={},t=0,pcs=1,has=P.some(function(p){return p.pc});
- P.forEach(function(p){if((has?p.pc:p.all||p.covers)&&c[p.k]>pcs)pcs=c[p.k]});
+
+
+
+function mtPcs(c){var P=mtParts(),pcs=1,has=P.some(function(p){return p.pc||+p.max>0});
+ P.forEach(function(p){var m=+p.max>0?+p.max:p.pc?1:0,n=c[p.k]||0,t=has?(m?Math.ceil(n/m):0):(p.all||p.covers?n:0);if(t>pcs)pcs=t});return pcs}
+function mtCalc(c){var P=mtParts(),cap=+(M.Mount&&M.Mount.cap)||0,cov={},t=0,pcs=mtPcs(c);
  P.forEach(function(p){if(c[p.k])(p.covers||[]).forEach(function(k){cov[k]=1})});
  P.forEach(function(p){if(!cov[p.k])t+=p.all&&cap?cap*(c[p.k]||0):mtCost(p,c[p.k]||0)});return cap?Math.min(t,cap*pcs):t}
  
 function mtOf(items,solo){var P=mtParts();if(!P.length)return null;var ex=solo?{}:mtX(),c0=mtCount(items),c=mtCount(items,ex);    
  function txt(f){return P.filter(function(x){return f(x)>0}).map(function(x){var n=f(x);return(n>1?n+" ":"")+x.n}).join(", ")}
- return{p:mtCalc(c),n:txt(function(x){return c0[x.k]}),x:txt(function(x){return c[x.k]-c0[x.k]})}}
+ return{p:mtCalc(c),t:mtPcs(c),n:txt(function(x){return c0[x.k]}),x:txt(function(x){return c[x.k]-c0[x.k]})}}    
  
 function mtSel(){var m=mtOn()?mtOf(getCart().items):null;return m&&m.p>0?m:null}
  
@@ -2920,12 +2925,13 @@ function mtSheet(on){var ov=document.createElement("div");ov.className="adsh";if
  function row(p,ex,g){var n=ex[p.k]||0,nm=p.n;if(g&&norm(nm).indexOf(norm(g)+"_")==0&&nm.length>g.length+1)nm=nm.slice(g.length+1);    
   return'<div class="czmxr'+(n?"":" z")+'"><span>'+esc(nm)+(p.unit?"<small>"+esc(p.unit)+"</small>":"")+'</span><em><button type="button" data-mx="'+esc(p.k)+':-1" aria-label="Menos"'+(n?"":" disabled")+'>−</button><b>'+n+
    '</b><button type="button" data-mx="'+esc(p.k)+':1" aria-label="Más">+</button></em></div>'}
- function draw(){var ex=mtX(),m=mtOf(getCart().items),any=Object.keys(ex).length;
+ function draw(){var ex=mtX(),m=mtOf(getCart().items),any=Object.keys(ex).length,sl=ov.querySelector(".czmxl"),st=sl?sl.scrollTop:0;    
   ov.innerHTML='<div class="adbx mtsh" role="dialog" aria-modal="true" aria-label="Piezas tuyas"><div class="adhd"><b>Piezas tuyas</b><button type="button" class="adcl" aria-label="Cerrar">'+IC.x+"</button></div>"+
    '<div class="czmxq"><p class="czmxh">Lo que traes tú y también quieres que montemos</p>'+(any?'<button type="button" class="czmxc" data-mxc>Quitar todas</button>':und?'<button type="button" class="czmxc" data-mxu>Deshacer</button>':"")+'</div><div class="czmxl">'+
    mtGroups().map(function(G){return G.ps.length>1?'<div class="czmxgr"><div class="czmxg">'+esc(G.sub)+"</div>"+G.ps.map(function(p){return row(p,ex,G.sub)}).join("")+"</div>":row(G.ps[0],ex)}).join("")+"</div>"+
    '<div class="adft"><div class="czmxt"><span>Montaje</span><b>'+(m&&m.p>0?money(m.p):"—")+"</b></div>"+
-   '<button type="button" class="btn etok">Listo</button></div></div>'}
+   (m&&m.t>1?'<p class="czmxn">Cuenta como '+m.t+" torres por la cantidad de componentes"+(+(M.Mount&&M.Mount.cap)?" · tope "+money(+M.Mount.cap)+" por torre":"")+"</p>":"")+
+   '<button type="button" class="btn etok">Listo</button></div></div>';sl=ov.querySelector(".czmxl");if(sl)sl.scrollTop=st}
  function close(){var m;ov.remove();document.removeEventListener("keydown",key,true);document.body.classList.remove("adon");if(on&&(m=mtOf(getCart().items))&&m.p>0)mtSet(1);cartView()}
  function key(ev){if(ev.key=="Escape"&&!document.querySelector(".nsov")&&ov===etTop()){ev.stopPropagation();close()}}
  ov.onclick=function(ev){var b=ev.target.closest&&ev.target.closest("[data-mx]");
