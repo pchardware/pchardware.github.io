@@ -1199,14 +1199,19 @@ function accOpen(){if(AC){$("acc").hidden=true;go("./?cuenta");return}var v=$("a
 
 
 
-function gesOk(){var tm=!COMO&&AC&&TX&&TX.menu?TX.menu():null;return!!(tm&&tm.length)}
+
+
+
+function gesRows(a){var tm=!COMO&&AC&&TX&&TX.menu?TX.menu():null;return tm?tm.filter(function(r){return(r.a=="t"?"tienda":"diseno")==a}):null}
+function gesOk(a){if(!a)return gesOk("tienda")||gesOk("diseno");var r=gesRows(a);return!!(r&&r.length)}
 function buyOk(){return!!(AC&&AC.t&&M.Auth&&(M.Auth.buy||STK||COMO))}
 
 
 function wkOk(){return!!(!COMO&&TX&&TX.acm)}
 function accMenu(){var m=$("accMenu");if(!m.hidden){m.hidden=true;return}var r=$("accBtn").getBoundingClientRect();
  m.innerHTML='<div class="mh"><span class="av" style="background:'+accTone()+'">'+esc(String(AC.name||"?").charAt(0).toUpperCase())+"</span><b>"+esc(AC.name||"")+"</b></div>"+
-  (gesOk()?'<a data-nav href="./?gestion" role="menuitem">'+IC.ges+"Gestión del sitio</a>":"")+
+  (gesOk("tienda")?'<a data-nav href="./?gestion=tienda" role="menuitem">'+IC.shop+"Tienda</a>":"")+
+  (gesOk("diseno")?'<a data-nav href="./?gestion=diseno" role="menuitem">'+IC.pal+"Diseño del sitio</a>":"")+
   (buyOk()?'<a data-nav href="./?compras" role="menuitem">'+IC.rcp+"Mis compras</a>":"")+
   '<a data-nav href="./?cuenta" role="menuitem">'+IC.user+"Mi cuenta</a>"+
   '<button class="mo" id="accMOut" role="menuitem">'+IC.out+(COMO?"Salir de la vista como cliente":"Cerrar sesión")+"</button>";
@@ -1219,10 +1224,13 @@ function buyView(){var v=$("vAcc"),T0=M.Title||"";v.dataset.s="*b";document.titl
   '</p></div></div><div id="buySide"></div></aside><section class="amain"><div id="accBuy"></div></section></div>';accBuy()}
 function gesBtn(on){var b=$("gesBtn");b.hidden=true;b.classList.toggle("on",!!on);
  if(!b.firstChild)b.innerHTML=IC.ges}
-function gesView(){var v=$("vAcc"),tm=TX&&TX.menu?TX.menu():null,T0=M.Title||"",G=[],B={};
+IC.pal='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>';
+function gesView(){var v=$("vAcc"),a=new URLSearchParams(location.search).get("gestion")||"",T0=M.Title||"",G=[],B={},tm;
+ if(a!="tienda"&&a!="diseno")a=gesOk("tienda")||!gesOk("diseno")?"tienda":"diseno";
+ tm=gesRows(a);var dz=a=="diseno",nm=dz?"Diseño del sitio":"Tienda";
  (tm||[]).forEach(function(r){var g=r.g||"";if(!B[g]){B[g]=[];G.push(g)}B[g].push(r)});
- v.dataset.s="*g";document.title="Gestión del sitio · "+T0;
- v.innerHTML='<div class="gpage"><h1 class="at">Gestión del sitio</h1><p class="ap">Gracias por cuidar '+esc(T0||"el catálogo")+" con nosotros</p>"+
+ v.dataset.s="*g"+a;document.title=nm+" · "+T0;
+ v.innerHTML='<div class="gpage"><h1 class="at">'+nm+'</h1><p class="ap">'+(dz?"Cómo se ve "+esc(T0||"el catálogo")+" y lo que lee el cliente":"El trabajo de cada día en "+esc(T0||"el catálogo"))+"</p>"+
   (!tm?'<div class="msg">Cargando…</div>':G.map(function(g){return(g?'<p class="acap">'+esc(g)+"</p>":"")+'<div class="amenu">'+B[g].map(function(r){return accRow(r.h,r.i,r.t,r.s)}).join("")+"</div>"}).join(""))+"</div>"}
 function accRow(h,i,t,sb,id,on){return'<a data-nav href="'+esc(h)+'"'+(id?' id="'+id+'"':"")+(on?' class="on"':"")+">"+(i?'<i class="ai">'+i+"</i>":"")+"<span><b>"+esc(t)+"</b>"+
  (sb!=null?"<small>"+esc(sb)+"</small>":"")+"</span>"+IC.r+"</a>"}
