@@ -99,6 +99,7 @@ html[data-sel="2"] #contacto,html[data-sel="3"] #contacto{position:relative}
 #inst{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:10px;background:var(--on);color:var(--bg);font-size:14px;font-weight:700;white-space:nowrap}
 #inst svg{width:17px;height:17px;stroke-width:2.2}
 @media(min-width:720px){.brand{flex:none}.search{order:0;flex:1;max-width:520px;margin:0 auto;padding:0}}
+#backBtn{margin:0 -6px 0 -10px;flex:none}
 .ic{position:relative;margin-left:auto;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px}
 .ic[data-n]:not([data-n="0"])::after{content:attr(data-n);position:absolute;top:1px;right:-2px;background:#d92d20;color:#fff;font-size:11px;font-weight:600;line-height:17px;min-width:17px;border-radius:9px;text-align:center;padding:0 4px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
@@ -1053,6 +1054,7 @@ box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 32%,transparent)}
 <header>
  <div class="wrap">
   <div class="bar">
+   <button class="ic" id="backBtn" hidden aria-label="Atrás"></button>
    <a class="brand" data-nav href="./" id="brand"></a>
    <div class="search" id="searchBox"><input id="q" type="search" placeholder="Buscar en el catálogo" autocomplete="off" enterkeyhint="search"><button id="inst" hidden></button></div>
    <a class="ic" id="gesBtn" data-nav href="./?gestion" hidden aria-label="Gestión del sitio" title="Gestión del sitio"></a>
@@ -2278,9 +2280,14 @@ function chrome(){
  
 function qs(){var o={},k;if(F.category)o.category=F.category;if(F.subcategory)o.subcategory=F.subcategory;if(F.feature)o.feature=F.feature;if(F.search)o.search=F.search;if(F.sort!="new")o.sort=F.sort;
  var s=[];for(k in o)s.push(k+"="+enc(o[k]));return s.length?"./?"+s.join("&"):"./"}
-function go(url,rep){history[rep?"replaceState":"pushState"](null,"",new URL(url,ROOT).href);route()}
+ 
+function hN(){return(history.state&&history.state.n)||0}
+function appWin(){return!!(window.matchMedia&&matchMedia("(display-mode:standalone),(display-mode:window-controls-overlay),(display-mode:fullscreen)").matches)||navigator.standalone===true||new URLSearchParams(location.search).get("demo")=="app"}
+function goBack(){if(hN()>0)history.back();else go("./",true)}
+function go(url,rep){if(rep)history.replaceState(history.state,"",new URL(url,ROOT).href);else history.pushState({n:hN()+1},"",new URL(url,ROOT).href);route()}
 function route(keep){
  if(!ready)return;stkGet();
+ $("backBtn").hidden=!appWin()||(!/\/a\/[^\/]+\.html$/.test(location.pathname)&&!/[?&](?!demo=)[^=&]+/.test(location.search));
  var u=new URLSearchParams(location.search),pm=location.pathname.match(/\/a\/([^\/]+)\.html$/),p=pm?decodeURIComponent(pm[1]):u.get("p"),cart=pm?null:u.get("cart"),arm=!pm&&!p&&!cart&&bList().length&&u.has("armar")?(u.get("armar")||"*"):null;
  document.body.classList.toggle("czon",!!cart&&!p);if(!cart)czU=null;
  var accOn=$("vAcc").hidden?null:$("vAcc").dataset.s;$("vX").hidden=$("vAcc").hidden=true;
@@ -2298,7 +2305,7 @@ function route(keep){
  if(!pm&&u.has("uso")){if(!AC||!AC.t){go("./",1);return}
   $("vList").hidden=$("vProd").hidden=$("vCart").hidden=$("vBuild").hidden=$("searchBox").hidden=$("cats").hidden=$("acc").hidden=true;
   var vx=$("vX");vx.hidden=false;if(TX)TX.view(u,vx);else vx.innerHTML='<div class="msg">Cargando…</div>';if(!keep)window.scrollTo(0,0);return}
- if(p&&!pm)history.replaceState(null,"",new URL(pUrl(p),ROOT).href);
+ if(p&&!pm)history.replaceState(history.state,"",new URL(pUrl(p),ROOT).href);
  var wasList=!$("vList").hidden;
  if(wasList&&(p||cart||arm))listY=window.scrollY;
  $("vList").hidden=!!(p||cart||arm);$("vProd").hidden=!p;$("vCart").hidden=!cart||!!p;$("vBuild").hidden=!arm;$("searchBox").hidden=$("cats").hidden=!!(p||cart);
@@ -3344,11 +3351,11 @@ function bView(){
  if(!bSel(want)){document.title=M.Title||"";
   v.innerHTML=BL.length?'<div class="cartbox"><h2>'+esc(bSec().t)+"</h2>"+(bSec().i?'<p class="bint">'+esc(bSec().i)+"</p>":"")+'<div class="sec">¿Qué quieres armar?</div><div class="uses">'+BL.map(function(b){return'<a class="use" data-nav href="./?armar='+enc(b.k)+'"><b>'+esc(b.title)+"</b><span>"+esc(b.intro)+"</span></a>"}).join("")+"</div></div>":
    '<div class="msg">No disponible por ahora.<br><br><a class="btn" data-nav href="./">Ver el catálogo</a></div>';return}
- if(want!=BD.k&&imp==null&&c==null)history.replaceState(null,"",new URL(bHome(),ROOT).href);
+ if(want!=BD.k&&imp==null&&c==null)history.replaceState(history.state,"",new URL(bHome(),ROOT).href);
  document.title=BD.title+" · "+(M.Title||"");T("b",BD.k+":open",true);
  if(imp!=null){PC={u:"",n:0,p:{},q:{}};imp.split(",").forEach(function(x){var k=x.split("*")[0],q=parseInt(x.split("*")[1],10)||1;
   if(bOk(k)){var si=BD.items[k].s;PC.p[si]=k;q=Math.min(q,bMax(si,k));if(q>1)PC.q[si]=q}});pcSave();
-  history.replaceState(null,"",new URL(bHome(),ROOT).href)}
+  history.replaceState(history.state,"",new URL(bHome(),ROOT).href)}
  if(c!=null&&BD.slots[c]){bPick(+c);return}
  var use=bUse(),bs=use?bBuilds(use):[],n=Math.min(PC.n||0,bs.length-1);
  var h='<div class="cartbox">'+(BL.length>1?'<div class="crumb"><a data-nav href="./?armar=">'+esc(bSec().t)+"</a>›<span>"+esc(BD.title)+"</span></div>":"")+"<h2"+(BL.length>1?' style="margin-top:0"':"")+">"+esc(BD.title)+"</h2>"+(BD.intro?'<p class="bint">'+esc(BD.intro)+"</p>":"")+
@@ -3383,7 +3390,7 @@ function bText(){var t="Hola, armé esta selección en tu sitio web:\n----------
  
 document.addEventListener("click",function(e){
  var mm=$("accMenu");if(mm&&!mm.hidden&&!e.target.closest("#accBtn"))mm.hidden=true;if(e.target.closest("#accMOut")){accOut();return}
- var t=e.target.closest("[data-nav],[data-cat],[data-sub],[data-kw],[data-add],[data-q],[data-cq],[data-rm],[data-wa],#wa,#pAdd,#pShare,#inst,#order,#orderB,#czBack,#empty,[data-cz],#zPr,#zNx,[data-bu],[data-bn],[data-bs],[data-bp],[data-bx],[data-bq],#bCart,#bWa,#bShare,#bReset,#bRetry,#gImg,#gPr,#gNx,[data-gi],#cartBtn,#top,#zoom,#accBtn,#accX,#accOut,#accWaGo,[data-prm],[data-acc],#acc,#more");
+ var t=e.target.closest("[data-nav],[data-cat],[data-sub],[data-kw],[data-add],[data-q],[data-cq],[data-rm],[data-wa],#wa,#pAdd,#pShare,#inst,#order,#orderB,#czBack,#empty,[data-cz],#zPr,#zNx,[data-bu],[data-bn],[data-bs],[data-bp],[data-bx],[data-bq],#bCart,#bWa,#bShare,#bReset,#bRetry,#gImg,#gPr,#gNx,[data-gi],#cartBtn,#backBtn,#top,#zoom,#accBtn,#accX,#accOut,#accWaGo,[data-prm],[data-acc],#acc,#more");
  if(!t)return;var d=t.dataset,s;
  if(t.id=="more"){more(t);return}
  if(t.id=="accBtn"){if(AC&&(gesOk()||buyOk()||wkOk()))accMenu();else accOpen();return}
@@ -3393,6 +3400,7 @@ document.addEventListener("click",function(e){
  if(t.id=="accWaGo"){accWaWait();return}
  if(d.acc!=null){accOpen();return}
  if(d.prm){accWa(d.prm);return}
+ if(t.id=="backBtn"){goBack();return}
  if(t.id=="zPr"||t.id=="zNx"){step(t.id=="zNx"?1:-1);return}
  if(t.id=="zoom"){if(e.target.tagName!="IMG")zClose();return}
  if(d.cz!=null){czZoom(d.cz);return}
@@ -3424,7 +3432,7 @@ document.addEventListener("click",function(e){
   if(d.bx!=null){delete PC.p[d.bx];delete PC.q[d.bx];delete bFx[d.bx];pcSave();bPaint();return}
   if(d.bq!=null){var qi=+d.bq,qk=PC.p[qi],qn=bQ(qi)+ +d.d;if(!qk||qn<1||qn>bMax(qi,qk))return;bFx={};
    if(qn>1)PC.q[qi]=qn;else delete PC.q[qi];pcSave();bPaint();return}
-  if(d.bs!=null){bY=window.scrollY;history.pushState({b:1},"",new URL(bHome()+"&c="+d.bs,ROOT).href);route();return}
+  if(d.bs!=null){bY=window.scrollY;history.pushState({b:1,n:hN()+1},"",new URL(bHome()+"&c="+d.bs,ROOT).href);route();return}
   if(d.bp!=null){var si=new URLSearchParams(location.search).get("c");if(si==null)return;
    bFx={};if(d.bp){PC.p[si]=d.bp;var q0=Math.min(bQ(si),bMax(si,d.bp));if(q0>1&&bBad(d.bp,si,q0).length>bBad(d.bp,si,1).length)q0=1;
     if(q0>1)PC.q[si]=q0;else delete PC.q[si];bFix(si).forEach(function(j){bFx[j]=1})}else{delete PC.p[si];delete PC.q[si]}pcSave();bBack();return}
@@ -3470,7 +3478,7 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();if(
 window.addEventListener("appinstalled",function(){T("inst","ok");dip=null;hasIt=false;instBtn()});
  
 if(demo=="app"){hasIt=true;instBtn()}else if(demo=="instalar"){dip={prompt:function(){},userChoice:{then:function(){}}};instBtn()}
-$("cartBtn").innerHTML=IC.cart;$("top").innerHTML=IC.up;$("wa").innerHTML=IC.wa;$("zoom").lastChild.innerHTML=IC.x;$("zPr").innerHTML=IC.l;$("zNx").innerHTML=IC.r;
+$("cartBtn").innerHTML=IC.cart;$("top").innerHTML=IC.up;$("wa").innerHTML=IC.wa;$("zoom").lastChild.innerHTML=IC.x;$("zPr").innerHTML=IC.l;$("backBtn").innerHTML=IC.l;$("zNx").innerHTML=IC.r;
 
  
 if("serviceWorker" in navigator&&location.protocol!="file:"){
