@@ -3195,7 +3195,7 @@ function czRestore(){if(!czU)return;var it=czU.it,c=getCart(),now={};czU=null;c.
 
 
 function cRules(items){var out={},I={},L=[],D=[],seen={};if(!BL)return out;
- BL.forEach(function(b){var k;for(k in b.items)if(!I[k])I[k]=b.items[k];
+ BL.forEach(function(b){var k;for(k in b.items)if(!I[k])I[k]=b.items[k];for(k in b.cx||{})if(!I[k])I[k]=b.cx[k];    
   b.links.forEach(function(l){var s=JSON.stringify(l);if(!seen[s]){seen[s]=1;L.push(l)}});
   b.deps.forEach(function(d){var s=JSON.stringify(d),g=[];if(!d.sale||seen[s])return;seen[s]=1;
    b.slots.forEach(function(sl){var ts=sl.types.filter(function(t){return(d.targets||[]).indexOf(t)>=0});if(ts.length)g.push({n:sl.n,t:ts})});
