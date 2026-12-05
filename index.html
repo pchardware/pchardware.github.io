@@ -2586,12 +2586,13 @@ function product(slug){
   '<div class="two">'+(M.Cell>0?'<button class="btn wao" data-wa="1">'+IC.wa+"Preguntar</button>":"")+'<button class="btn alt" id="pShare">'+IC.share+"Compartir</button></div></div></div>"+'<div id="pX"></div>'+
   (trust(true)?'<div class="box trust">'+trust(true)+"</div>":"")+"</div></div>"+
   '<div class="box dbox" id="pDescBox" hidden><div class="sec">Descripción</div><div class="desc" id="pDesc"></div></div>'+
+  '<div class="box dbox" id="pSpecBox" hidden><div class="sec">Ficha técnica</div><div class="desc"><dl class="kv" id="pSpec"></dl></div></div>'+
   (rel.length?'<h2>Artículos relacionados</h2><div class="rel">'+rel.map(card).join("")+"</div>":"");
  gal={slug:slug,imgs:["images/products/"+enc(slug)+"-1.webp?v="+p.v],i:0};showImg();if(TX)TX.f(slug,$("pX"));
  waMsg='Hola, me interesa el artículo "'+p.Label+'" que vi en tu sitio web. ¿Podrías darme más información?';
  getJSON("data/products/"+enc(slug)+".json").then(function(d){
   if(!gal||gal.slug!==slug)return;
-  descPaint(d.Description);
+  descPaint(d.Description);specPaint(d.Specs);
   if(d.Images&&d.Images.length){gal.imgs=d.Images.map(function(x){return"."+x+"?v="+p.v});showImg()}
  }).catch(function(){})}
 
@@ -2614,6 +2615,9 @@ function descHtml(t){var B=[],c=[],S=[],s=null,nk=0,nl=0,pa=0;
   if(dl)o+='<dl class="kv">'+dl+"</dl>";
   return'<div class="dsec">'+(s.t?"<h3>"+esc(s.t)+"</h3>":"")+o+"</div>"}).join("");
  return'<div class="dsp'+(pa?"":" c2")+'">'+h+"</div>"}
+ 
+function specPaint(r){var e=$("pSpec"),b=$("pSpecBox");if(!e)return;r=Array.isArray(r)?r:[];
+ e.innerHTML=r.map(function(x){return"<dt>"+esc(x[0])+"</dt><dd>"+esc(x[1])+"</dd>"}).join("");if(b)b.hidden=!r.length}
 function descPaint(t){var e=$("pDesc"),b=$("pDescBox");if(!e)return;t=t||"";var h=descHtml(t);if(h)e.innerHTML=h;else e.textContent=t;if(b)b.hidden=!t.trim()}
 function showImg(){if(!gal)return;var n=gal.imgs.length,g=$("gImg");if(!g)return;
  if(g.getAttribute("src")!=gal.imgs[gal.i]){g._n=0;g.src=gal.imgs[gal.i]}
