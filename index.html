@@ -2072,7 +2072,7 @@ function load(quiet){
   M=r[0]||{};var d=r[1]||{};all=[];bySlug={};cats=[];
   Object.keys(d).forEach(function(c){var subs=[];cats.push({name:c,subs:subs});
    Object.keys(d[c]).forEach(function(s){subs.push(s);
-    d[c][s].forEach(function(p){p.Category=c;p.SubCategory=s;p.slug=toSlug(p.Label);p.u=Date.parse(p.Update)||0;p.d=Date.parse(p.Date)||p.u;p.v=Math.floor(p.u/1000).toString(36);
+    d[c][s].forEach(function(p){p.Category=c;p.SubCategory=s;p.slug=p.Slug||toSlug(p.Label);p.u=Date.parse(p.Update)||0;p.d=Date.parse(p.Date)||p.u;p.v=Math.floor(p.u/1000).toString(36);
      p.w=words(p).map(function(w){return w.toLowerCase()});p.f=p.w.map(norm);
      p.t=[norm(c),norm(s)].concat(p.f,[norm(p.Label)]).join(" ");pxN(p);all.push(p);bySlug[p.slug]=p})})});
   ready=true;if(!M.Stats)TQ=[];tVisit();if(tm){toast(tm=="equipo"?"Este equipo cuenta como del negocio":tm=="no"?"Este equipo no se cuenta":"Este equipo cuenta como cliente",4000);tm=""}chrome();route(quiet);introOff();
