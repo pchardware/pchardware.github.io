@@ -2988,11 +2988,12 @@ function mtSheet(on){var ov=document.createElement("div");ov.className="adsh";if
 
 
 
+
 function czSt(p,q){var st=note(M.Not1,p),w=wTerm(p),u=TX&&TX.ob&&STK&&STK.u&&STK.u[p.slug],ob=null,o;
- if(u&&u[1]>0){o=TX.ob(p.slug);ob=o!=null?o:u[0]<q&&u[1]>=q}
+ if(u&&u[1]>0){o=TX.ob(p.slug);ob=o!=null?o:u[1]<q&&u[0]>0?"mix":true}
  if(!st&&!w&&ob==null)return"";
- var tg=ob?'<span class="b1 czob">OpenBox</span>':st?'<span class="b1">'+esc(st)+"</span>":ob===false?'<span class="b1">Normal</span>':"";
- if(u&&u[0]>0&&u[1]>0)tg='<button type="button" class="czsb" data-vob="'+esc(p.slug)+'" data-on="'+(ob?1:0)+'" aria-label="'+(ob?"Se vende OpenBox: cambiar a normal":"Se vende normal: cambiar a OpenBox")+'">'+tg+'<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>';
+ var tg=ob==="mix"?'<span class="b1 czob">'+u[1]+" OpenBox + "+(q-u[1])+" normal</span>":ob?'<span class="b1 czob">OpenBox</span>':ob===false?'<span class="b1">'+esc(p.St||M.ProductStatus||"Normal")+"</span>":st?'<span class="b1">'+esc(st)+"</span>":ob===false?'<span class="b1">Normal</span>':"";
+ if(u&&u[0]>0&&u[1]>0)tg='<button type="button" class="czsb" data-vob="'+esc(p.slug)+'" data-on="'+(ob?1:0)+'" aria-label="'+(ob===true?"Se vende OpenBox: cambiar a normal":ob?"Se vende OpenBox y normal: cambiar a todo normal":"Se vende normal: cambiar a OpenBox")+'">'+tg+'<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>';
  return'<div class="czsw">'+tg+(w?'<span class="czgw">'+IC.shield+"Garantía: "+esc(w)+"</span>":"")+"</div>"}
 function cartView(){
  var c=getCart(),v=$("vCart"),keep=c.items.filter(function(i){return bySlug[i.productId]});
