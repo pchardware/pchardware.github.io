@@ -2565,7 +2565,9 @@ function list(){
  var ws=F.search.split(" ").map(norm).filter(Boolean);
  var res=pool.filter(function(p){if(F.feature&&p.f.indexOf(F.feature)<0)return false;for(var i=0;i<ws.length;i++)if(p.t.indexOf(ws[i])<0)return false;return true});
  if(TX&&TX.keep&&!COMO)res=res.filter(function(p){return TX.keep(p,F)});
- res.sort(F.sort=="asc"?function(a,b){return a.Price-b.Price}:F.sort=="desc"?function(a,b){return b.Price-a.Price}:function(a,b){return b.u-a.u});
+  
+ var px=TX&&TX.px&&!COMO?function(p){var v=TX.px(p);return v>0?v:p.Price}:function(p){return p.Price};
+ res.sort(F.sort=="asc"?function(a,b){return px(a)-px(b)}:F.sort=="desc"?function(a,b){return px(b)-px(a)}:function(a,b){return b.u-a.u});
   
  var lk=[F.category,F.subcategory,F.feature,F.search,F.sort,hm].join("|");if(lk!=LK){LK=lk;LN=pgSize()}LR=res;LN=cut(LN);
  $("grid").innerHTML=(!hm&&!F.category&&!F.feature&&!F.search&&res.length&&bList().length?bPromo():"")+res.slice(0,LN).map(card).join("")+
