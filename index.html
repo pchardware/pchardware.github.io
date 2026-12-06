@@ -1980,7 +1980,7 @@ function stkBtn(s,q,sm){if(!STK||!STK.q||STK.q[s]==null)return"";var n=STK.q[s],
   
  if(!u)v="<b>"+n+"</b>";else v=(u[0]>0?"<b>"+u[0]+"</b>"+(sm?"":" ·"):"")+'<b class="ob">'+(sm&&u[0]>0?"+":"")+u[1]+(sm?"":" OpenBox")+"</b>";
  return'<button type="button" class="stk'+(on?" on":"")+(no?" no":"")+'" data-stk="'+esc(s)+'" data-sq="'+(q||0)+'"'+(sm?' data-sm="1"':"")+
-  ' aria-label="Existencias">'+IC_BOX+(sm?"":"Existencias")+(on?(sm?"":" ")+v:"")+"</button>"}
+  ' aria-label="Existencias" title="Existencias">'+IC_BOX+(on?(sm?"":" ")+v:"")+"</button>"}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-stk]");if(!t)return;e.preventDefault();e.stopPropagation();
  var s=t.getAttribute("data-stk");STKv[s]=!STKv[s];t.outerHTML=stkBtn(s,+t.getAttribute("data-sq")||0,t.hasAttribute("data-sm"))},true);
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
