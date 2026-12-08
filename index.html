@@ -2405,6 +2405,7 @@ function route(keep){
  if(!wasList&&!keep)window.scrollTo(0,listY)}
 
  
+var SUB_SHORT={microprocesador:"Micro",memoria_ram:"RAM",disipador_por_aire:"D. Aire",disipador_liquido:"D. Líquido",disco_solido:"SSD",tarjeta_grafica:"Gráfica",disco_duro:"HDD"};
 function chip(label,on,attr,val){return'<button class="chip'+(on?" on":"")+'" data-'+attr+'="'+esc(val)+'">'+esc(label)+"</button>"}
 
 
@@ -2626,7 +2627,8 @@ function list(){
  var ci=function(c){for(var i=0;i<cats.length;i++)if(cats[i].name===c)return i;return 99};
  var sl=[];cats.forEach(function(c){sl=sl.concat(subOrd(c.name,Object.keys(subs).filter(function(x){return subs[x]===c.name})))});
  Object.keys(subs).forEach(function(x){if(sl.indexOf(x)<0)sl.push(x)});
- $("subs").innerHTML=sl.map(function(s){return chip(s,norm(s)==F.subcategory,"sub",norm(s))}).join("");
+  
+ $("subs").innerHTML=sl.map(function(s){var k=norm(s),c=SUB_SHORT[k];return chip(c||s,k==F.subcategory,"sub",k).replace("<button ",c?'<button title="'+esc(s)+'" ':"<button ")}).join("");
  var pool=scope.filter(function(p){return!F.subcategory||norm(p.SubCategory)==F.subcategory});
   
  var fr={},lab={};pool.forEach(function(p){var seen={};p.w.forEach(function(w,i){var k=p.f[i];if(!k||seen[k])return;seen[k]=1;fr[k]=(fr[k]||0)+1;lab[k]=w})});
