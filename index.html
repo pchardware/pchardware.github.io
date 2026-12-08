@@ -2072,6 +2072,8 @@ var SYN={microprocesador:"cpu procesador micro",board:"motherboard mother mobo p
  auriculares:"audifonos headset cascos",auricular:"audifonos headset cascos",webcam:"camara",control:"mando gamepad joystick",red:"wifi ethernet",
  bateria:"ups",inversor:"ups",celular:"telefono movil"};
 function qSyn(c,s){var k=norm(s),x=(M&&M.Syn)||{},o=SYN[k]||"";Object.keys(x).forEach(function(n){if(norm(n)==k)o+=" "+x[n]});return o.split(" ").map(norm).filter(Boolean)}
+ 
+function qK(p){return String(p.K||"").split(" ").map(norm).filter(Boolean)}
 function qHit(t,ws){for(var i=0;i<ws.length;i++){for(var j=0;j<ws[i].length&&t.indexOf(ws[i][j])<0;j++);if(j==ws[i].length)return false}return true}
 var CH="0123456789abcdefghijklmnopqrstuvwxyz";
 function hash36(s){var h=0,i,o="";for(i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))&2147483647;while(h>0){o=CH[h%36]+o;h=Math.floor(h/36)}return o||"0"}
@@ -2124,7 +2126,7 @@ function load(quiet){
    Object.keys(d[c]).forEach(function(s){subs.push(s);
     d[c][s].forEach(function(p){p.Category=c;p.SubCategory=s;p.slug=p.Slug||toSlug(p.Label);p.u=Date.parse(p.Update)||0;p.d=Date.parse(p.Date)||p.u;p.v=Math.floor(p.u/1000).toString(36);
      p.w=words(p).map(function(w){return w.toLowerCase()});p.f=p.w.map(norm);
-     p.t=[norm(c),norm(s)].concat(qSyn(c,s),p.f,[norm(p.Label)]).join(" ");pxN(p);all.push(p);bySlug[p.slug]=p})})});
+     p.t=[norm(c),norm(s)].concat(qSyn(c,s),p.f,qK(p),[norm(p.Label)]).join(" ");pxN(p);all.push(p);bySlug[p.slug]=p})})});
   ready=true;if(!M.Stats)TQ=[];tVisit();if(tm){toast(tm=="equipo"?"Este equipo cuenta como del negocio":tm=="no"?"Este equipo no se cuenta":"Este equipo cuenta como cliente",4000);tm=""}chrome();route(quiet);introOff();
  }).catch(function(){if(ready)return;
   $("grid").innerHTML="";$("state").hidden=false;$("state").innerHTML='No se pudo cargar el catálogo.<br>Revisa la conexión.<br><br><button class="btn" id="retry">Reintentar</button>';
@@ -2412,7 +2414,7 @@ function chip(label,on,attr,val){return'<button class="chip'+(on?" on":"")+'" da
 var XA0=null,XA=[];
 function xAll(){if(COMO||!TX||!TX.xp)return[];var a=TX.xp(F)||[];if(a!==XA0){XA0=a;XA=a.filter(function(p){p.slug=p.slug||toSlug(p.Label);return!bySlug[p.slug]}).map(function(p){
   p.u=Date.parse(p.Update)||0;p.d=Date.parse(p.Date)||p.u;p.w=words(p).map(function(w){return w.toLowerCase()});p.f=p.w.map(norm);
-  p.t=[norm(p.Category),norm(p.SubCategory)].concat(qSyn(p.Category,p.SubCategory),p.f,[norm(p.Label)]).join(" ");return p})}return XA}
+  p.t=[norm(p.Category),norm(p.SubCategory)].concat(qSyn(p.Category,p.SubCategory),p.f,qK(p),[norm(p.Label)]).join(" ");return p})}return XA}
 function card(p){var on=inCart(p.slug),h=p.xh?esc(p.xh):pUrl(p.slug);
  return'<article class="card'+(p.xh?" xtra":"")+'"><a class="pic" data-nav href="'+h+'"><img loading="lazy" decoding="async" width="400" height="300" alt="" src="'+(p.xh?esc(p.xi||""):thumb(p))+'">'+badges(p)+(TX&&TX.cb&&!COMO?TX.cb(p):"")+"</a>"+stkBtn(p.slug,0,1)+
   '<div class="info"><span class="kick">'+esc(p.SubCategory||p.Category||"")+'</span><a class="name" data-nav href="'+h+'">'+esc(p.Label)+'</a><span class="feat">'+esc((p.Features||[]).join(", "))+"</span>"+
