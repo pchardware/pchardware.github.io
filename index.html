@@ -243,6 +243,17 @@ img.bad{opacity:0}
 .kse>svg:first-child{position:absolute;inset:0;width:100%!important;height:100%!important}.kse>svg+svg{position:relative;color:#fff;width:55%!important;height:55%!important}
 .kv dd.kes{font-weight:700;color:#166534}.kv dd.kes .kse{margin-right:7px}
 .sxs .kv .kxp p.kxe{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:12.5px;font-weight:700;color:#166534}.sxs .kv .kxp p.kxe:first-child{margin-top:0}
+
+dl.kv.kvz{grid-template-columns:fit-content(58%) minmax(0,1fr)}
+dl.kv.kvz dt,dl.kv.kvz dd{border-top:0;padding:8px 0}
+dl.kv.kvz dt{padding-left:10px;border-radius:8px 0 0 8px}
+dl.kv.kvz dd{text-align:right;padding-left:12px;padding-right:10px;border-radius:0 8px 8px 0}
+dl.kv.kvz .z{background:#f6f7f9}
+dl.kv.kvz dd.kes{white-space:nowrap}dl.kv.kvz dd.kes .kse{margin-right:6px}
+dl.kv.kvz dt.op,dl.kv.kvz dd.op{margin:0;background:#e8f0fe}
+dl.kv.kvz dt.op{box-shadow:inset 3px 0 #1a73e8;color:#1a56b8;font-weight:600;padding-left:10px}dl.kv.kvz dd.op{padding-right:10px}
+dl.kv.kvz .kxp{margin:0 0 6px;background:#e8f0fe;box-shadow:inset 3px 0 #1a73e8;border-top:1px solid #cddcf7;color:#1f2937;padding:10px 12px 12px}
+dl.kv.kvz .kxp .kxg{color:#374151}
 .kv .kxp[hidden]{display:none}.kv .kxp p{margin:0}.kv .kxp p+p{margin-top:4px}.kv .kxp b{color:var(--ink);font-weight:600}
 .kv dd.w{grid-column:1/-1}
 .sxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 44px;align-items:start;white-space:normal}
@@ -2687,10 +2698,10 @@ function specPaint(r){var e=$("pSpec"),b=$("pSpecBox");if(!e)return;r=Array.isAr
  var sl=function(w){var g=Math.round(w*.55);return'<i class="kse" style="width:'+w+"px;height:"+w+'px" aria-hidden="true"><svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'"><path fill="currentColor" d="M12 .5L14.48 2.73L17.75 2.04L18.79 5.21L21.96 6.25L21.27 9.52L23.5 12L21.27 14.48L21.96 17.75L18.79 18.79L17.75 21.96L14.48 21.27L12 23.5L9.52 21.27L6.25 21.96L5.21 18.79L2.04 17.75L2.73 14.48L.5 12L2.73 9.52L2.04 6.25L5.21 5.21L6.25 2.04L9.52 2.73Z"/></svg>'+
   '<svg viewBox="0 0 24 24" width="'+g+'" height="'+g+'"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'};
   
- var kv=function(rs,hs,es){return'<dl class="kv">'+rs.map(function(x,i){var e=hs&&hs[i],k=es&&es[i],v=(k?sl(16):"")+esc(x[1]),c=k?"kes":"";
-  if(!e||!(e.h||(e.o&&e.o.length)))return"<dt>"+esc(x[0])+'</dt><dd class="'+c+'">'+v+"</dd>";
+ var kv=function(rs,hs,es){return'<dl class="kv kvz">'+rs.map(function(x,i){var e=hs&&hs[i],k=es&&es[i],v=(k?sl(16):"")+esc(x[1]),z=i%2?" z":"",c=(k?"kes":"")+z;
+  if(!e||!(e.h||(e.o&&e.o.length)))return'<dt class="'+z+'">'+esc(x[0])+'</dt><dd class="'+c+'">'+v+"</dd>";
   var n=esc(x[0]).replace(/(\S+)$/,'<span class="kxi">$1'+inf+"</span>"),ps=(e.h?['<p class="kxg">'+esc(e.h)+"</p>"]:[]).concat((e.o||[]).map(function(o){return"<p>"+esc(o[1])+"</p>"})).concat(k?['<p class="kxe">'+sl(16)+"<span>Característica clave</span></p>"]:[]);
-  return'<dt class="kx" role="button" tabindex="0" aria-expanded="false" title="Qué significa">'+n+'</dt><dd class="'+c+(e.o&&e.o.length?' kxv">'+(k?sl(16):"")+"<span>"+esc(x[1])+"</span>":'">'+v)+'</dd><div class="kxp" hidden>'+ps.join("")+"</div>"}).join("")+"</dl>"};
+  return'<dt class="kx'+z+'" role="button" tabindex="0" aria-expanded="false" title="Qué significa">'+n+'</dt><dd class="'+c+(e.o&&e.o.length?' kxv">'+(k?sl(16):"")+"<span>"+esc(x[1])+"</span>":'">'+v)+'</dd><div class="kxp" hidden>'+ps.join("")+"</div>"}).join("")+"</dl>"};
  var bars=function(rs){return'<div class="sxb">'+rs.map(function(x){var p=Math.max(0,Math.min(100,+x[2]||0));
   return'<div class="sxl">'+mon+"<span>"+esc(x[0])+'</span></div><div class="sxt"><i style="width:'+p+'%"></i></div><b>'+esc(x[1])+"</b><em>"+(x[2]!=null?(Math.round(p*10)/10).toLocaleString("es")+" %":"")+"</em>"}).join("")+"</div>"};
  var sec=function(x){return'<div class="sxc">'+(x.t?'<div class="sxh">'+esc(x.t)+(x.n?" <i>· "+esc(x.n)+"</i>":"")+"</div>":"")+(x.b?bars(x.r):kv(x.r,x.h,x.es))+"</div>"};
