@@ -47,14 +47,22 @@ st.textContent =
   "@media(prefers-reduced-motion:reduce){#xcmpPill{transition:none}}" +
   
 
+
+  ".two.xcq{display:flex}.two.xcq>.btn{flex:none;width:46px;padding:0;gap:0;font-size:0}.two.xcq>.btn svg{margin:0}" +
+  ".two.xcq>.pcmp{flex:1;min-width:0;display:flex}" +
   ".pcmp svg{margin:0;flex:none}" +
-  ".pcmp .xcmpq{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 12px 0 9px;border-radius:12px;border:1px solid var(--bd,#d0d5dd);background:var(--card,#fff);color:var(--ink,#1f2328);font-family:inherit;font-weight:700;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap}" +
-  ".pcmp .xqf{display:flex}.pcmp .xqf i{width:26px;height:26px;border-radius:50%;border:2px solid var(--card,#fff);background:#fff center/cover no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.1);margin-left:-9px;flex:none}.pcmp .xqf i:first-child{margin-left:0}" +
+  ".pcmp .xsw{flex:1;min-width:0;display:flex;height:46px;border-radius:10px;border:1px solid var(--bd,#d0d5dd);background:var(--card,#fff);overflow:hidden}" +
+  ".pcmp .xsw.on{border-color:" + P + ";background:rgba(26,115,232,.07)}" +
+  ".pcmp .xst{flex:1;min-width:0;border:0;background:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;color:var(--ink,#1f2328);font-family:inherit;font-weight:700;font-size:14px;line-height:1;cursor:pointer;white-space:nowrap;overflow:hidden}" +
+  ".pcmp .xsw.on .xst{color:" + P + "}" +
+  ".pcmp .xsk{width:36px;height:22px;border-radius:999px;background:#c4cad3;position:relative;flex:none;transition:background .15s}" +
+  ".pcmp .xsk::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}" +
+  ".pcmp .xsw.on .xsk{background:" + P + "}.pcmp .xsw.on .xsk::after{left:17px}" +
+  ".pcmp .xqf{display:flex;margin-left:auto}.pcmp .xqf i{width:24px;height:24px;border-radius:50%;border:2px solid var(--card,#fff);background:#fff center/cover no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.1);margin-left:-9px;flex:none}.pcmp .xqf i:first-child{margin-left:0}" +
   ".pcmp .xqf i.xad{background:transparent;border:1.5px dashed #9aa1ab;box-shadow:none}.pcmp .xqf i.xme{box-shadow:0 0 0 1.5px " + P + "}" +
-  ".pcmp .xqs{display:flex;height:44px;border:1px solid " + P + ";border-radius:12px;overflow:hidden;background:rgba(26,115,232,.08)}" +
-  ".pcmp .xqs .xcmpq{height:100%;border:0;border-radius:0;background:none;color:" + P + "}" +
-  ".pcmp .xqx{display:inline-flex;color:#98a2b3;margin-left:-2px}.pcmp .xcmpq:hover .xqx{color:#475467}" +
-  ".pcmp .xqv{border:0;background:" + P + ";color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:0 12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}.pcmp .xqv:hover{background:#1557b0}" +
+  ".pcmp .xqv{flex:none;border:0;background:" + P + ";color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:0 10px 0 12px;display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap;overflow:hidden;max-width:110px;transition:max-width .28s ease,padding .28s ease}.pcmp .xqv:hover{background:#1557b0}" +
+  ".pcmp .xqv.xin0{max-width:0;padding-left:0;padding-right:0}" +
+  "@media(prefers-reduced-motion:reduce){.pcmp .xqv,.pcmp .xsk,.pcmp .xsk::after{transition:none}}" +
   "#xcmpPill .xcmpN{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:#fff;color:" + P + ";font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}" +
   "#xcmpPill.xcmp-pop{animation:xcmpPop .35s ease-out}@keyframes xcmpPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}" +
   "#xcmpPill::after{content:'';position:absolute;inset:-3px;border-radius:999px;pointer-events:none;opacity:0}" +
@@ -278,13 +286,29 @@ function fichaPaint(slug) {
   if (!IDX) { idx().then(function () { fichaPaint(slug) }); return }
   var on = has(slug), k = grp(slug), mates = sel().filter(function (x) { return x !== slug && grp(x) === k }).slice(-2);
   var f = '<span class="xqf">' + mates.map(function (x) { return face(x) }).join("") + (on ? face(slug, "xme") : '<i class="xad"></i>') + "</span>";
-  el.innerHTML = !on
-    ? '<button type="button" class="xcmpq" data-xcmp="' + esc(slug) + '" aria-pressed="false" title="Añadir al comparador">' + f + "<b>Compárala</b></button>"
-    : '<span class="xqs"><button type="button" class="xcmpq" data-xcmp="' + esc(slug) + '" aria-pressed="true" title="Quitar del comparador">' + f + "<b>En comparar</b>" +
-      '<span class="xqx">' + ico("M6 6l12 12M18 6L6 18", 14) + "</span></button>" +
-      (mates.length ? '<button type="button" class="xqv" data-xcmpv="' + esc(slug) + '">Ver' + ico("M9 6l6 6-6 6", 15) + "</button>" : "") + "</span>";
+   
+  var key = slug + "|" + on + "|" + mates.join(",");
+  if (el._k === key && el.firstChild) { pillVis(); return }
+  el._k = key;
+  var ver = on && mates.length, slide = ver && fichaPaint.was === slug + ":0";    
+  fichaPaint.was = slug + ":" + (on ? 1 : 0);
+  var row = el.parentNode; if (row && row.classList.contains("two")) {
+    row.classList.add("xcq");
+    [].forEach.call(row.querySelectorAll(":scope>.btn"), function (b) { if (!b.title) { b.title = b.textContent.trim(); b.setAttribute("aria-label", b.title) } });
+  }
+  el.innerHTML = '<div class="xsw' + (on ? " on" : "") + '"><button type="button" class="xst" data-xcmp="' + esc(slug) + '" role="switch" aria-checked="' + on + '" title="' +
+    (on ? "Quitar del comparador" : "Añadir al comparador") + '"><span class="xsk"></span><b>Comparar</b>' + f + "</button>" +
+    (ver ? '<button type="button" class="xqv' + (slide ? " xin0" : "") + '" data-xcmpv="' + esc(slug) + '" title="Abrir el comparador">Ver' + ico("M9 6l6 6-6 6", 15) + "</button>" : "") + "</div>";
   if (X.nwTags) X.nwTags();    
-  pillVis();
+   
+  var t = el.querySelector(".xst"), q = el.querySelector(".xqf"), v = el.querySelector(".xqv");
+  if (v) v.classList.remove("xin0"), v.style.transition = "none";
+  while (q && t.scrollWidth > t.clientWidth + 1) { var i = q.querySelector("i:not(.xme):not(.xad)") || q.querySelector("i"); if (!i) { q.remove(); break } i.remove(); if (!q.firstChild) q.remove() }
+  if (v) {
+    if (slide) { v.classList.add("xin0"); void v.offsetWidth }
+    v.style.transition = ""; v.classList.remove("xin0");
+  }
+  pillVis(); if (slide) setTimeout(pillVis, 320);
 }
 
 
