@@ -2680,10 +2680,16 @@ function product(slug){
   (rel.length?'<h2>Artículos relacionados</h2><div class="rel">'+rel.map(card).join("")+"</div>":"");
  gal={slug:slug,imgs:["images/products/"+enc(slug)+"-1.webp?v="+p.v],i:0};showImg();if(TX)TX.f(slug,$("pX"));
  waMsg='Hola, me interesa el artículo "'+p.Label+'" que vi en tu sitio web. ¿Podrías darme más información?';
+ pDetail(slug)}
+
+
+
+function pDetail(slug,re){var p=bySlug[slug];if(!p)return;
  getJSON("data/products/"+enc(slug)+".json").then(function(d){
-  if(!gal||gal.slug!==slug)return;
+  if(!gal||gal.slug!==slug||gal.cz)return;
   descPaint(d.Description);specPaint(d.SpecS||d.Specs);
-  if(d.Images&&d.Images.length){gal.imgs=d.Images.map(function(x){return"."+x+"?v="+p.v});showImg()}
+  if(d.Images&&d.Images.length){var im=d.Images.map(function(x){return"."+x+"?v="+p.v});
+   if(!re||im.join()!=gal.imgs.join()){var i=re?Math.min(gal.i,im.length-1):0;gal.imgs=im;gal.i=i;showImg()}}
  }).catch(function(){})}
 
 
@@ -3643,6 +3649,7 @@ if("serviceWorker" in navigator&&location.protocol!="file:"){
  navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.t!="upd")return;
   if(/\/data\/(manifest|products-index)\.json$/.test(d.url))upd.data=1;
   else if(/\/data\/builder\.json$/.test(d.url)){if(BL){BT=0;bLoad()}}
+  else if(/\/data\/products\/[^\/]+\.json$/.test(d.url)){if(gal&&!gal.cz&&$("pSpecBox")&&d.url==new URL("data/products/"+enc(gal.slug)+".json",ROOT).href)pDetail(gal.slug,1)}
   else if(d.url==ROOT)upd.page=1;
   updApply()})}
 load();
