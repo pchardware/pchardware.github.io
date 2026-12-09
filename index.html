@@ -2421,9 +2421,16 @@ var XA0=null,XA=[];
 function xAll(){if(COMO||!TX||!TX.xp)return[];var a=TX.xp(F)||[];if(a!==XA0){XA0=a;XA=a.filter(function(p){p.slug=p.slug||toSlug(p.Label);return!bySlug[p.slug]}).map(function(p){
   p.u=Date.parse(p.Update)||0;p.d=Date.parse(p.Date)||p.u;p.w=words(p).map(function(w){return w.toLowerCase()});p.f=p.w.map(norm);
   p.t=[norm(p.Category),norm(p.SubCategory)].concat(qSyn(p.Category,p.SubCategory),p.f,qK(p),[norm(p.Label)]).join(" ");return p})}return XA}
+
+
+
+
+
+var KICK_SHORT={microprocesador:"Micro",memoria_ram:"RAM",disco_solido:"SSD",tarjeta_grafica:"Gráfica",disco_duro:"HDD"};
+function kickTx(p){var s=p.SubCategory||p.Category||"",k=p.Kk||"";return k&&norm(s).indexOf(norm(k))<0?((KICK_SHORT[norm(s)]||s)?(KICK_SHORT[norm(s)]||s)+" · ":"")+k:s}
 function card(p){var on=inCart(p.slug),h=p.xh?esc(p.xh):pUrl(p.slug);
  return'<article class="card'+(p.xh?" xtra":"")+'"><a class="pic" data-nav href="'+h+'"><img loading="lazy" decoding="async" width="400" height="300" alt="" src="'+(p.xh?esc(p.xi||""):thumb(p))+'">'+badges(p)+(TX&&TX.cb&&!COMO?TX.cb(p):"")+"</a>"+stkBtn(p.slug,0,1)+
-  '<div class="info"><span class="kick">'+esc(p.SubCategory||p.Category||"")+'</span><a class="name" data-nav href="'+h+'">'+esc(p.Label)+'</a><span class="feat">'+esc((p.Features||[]).join(", "))+"</span>"+
+  '<div class="info"><span class="kick">'+esc(kickTx(p))+'</span><a class="name" data-nav href="'+h+'">'+esc(p.Label)+'</a><span class="feat">'+esc((p.Features||[]).join(", "))+"</span>"+
   pxTag(p)+'<div class="row'+pxRb(p)+'"><span class="price">'+(p.Price>0?usd(p.Price):"")+"</span>"+(p.xh?"":'<button class="add'+(on?" on":"")+'" data-add="'+esc(p.slug)+'" aria-label="Cesta">'+(on?IC.ok:IC.plus)+"</button>")+"</div></div></article>"}
 
 
@@ -3121,7 +3128,7 @@ function cartView(){
  var PR=TX&&TX.pr?TX.pr:null,prN=0;function pP(p){var o=PR&&PR(p.slug);if(o!=null){prN++;return o}return p.Price}
  keep.forEach(function(i){var p=bySlug[i.productId],q=parseInt(i.qty,10)||0,s=esc(p.slug),u=pP(p),uc=u!=p.Price;tot+=u*q;n+=q;
   rows+='<div class="czr"><button type="button" class="czp" data-cz="'+s+'" aria-label="Ver las fotos"><img loading="lazy" alt="" src="'+thumb(p)+'"><i>'+IC.full+"</i></button>"+
-   '<div class="czm">'+(p.SubCategory||p.Category?"<small>"+esc(p.SubCategory||p.Category)+"</small>":"")+'<a data-nav href="'+pUrl(p.slug)+'">'+esc(p.Label)+"</a>"+czSt(p,q)+"</div>"+
+   '<div class="czm">'+(p.SubCategory||p.Category?"<small>"+esc(kickTx(p))+"</small>":"")+'<a data-nav href="'+pUrl(p.slug)+'">'+esc(p.Label)+"</a>"+czSt(p,q)+"</div>"+
    '<button class="czx" data-rm="'+s+'" aria-label="Quitar" title="Quitar">'+IC.trash+"</button>"+
    (q>1?'<div class="czu">'+money(u)+" c/u</div>":"")+
    '<div class="czc"><span class="qty"><button data-cq="-1" data-s="'+s+'" aria-label="Menos">−</button><input type="number" min="0" max="'+qMax(p.slug)+'" value="'+q+'" data-ci="'+s+'" aria-label="Cantidad"><button data-cq="1" data-s="'+s+'" aria-label="Más">+</button></span>'+stkBtn(p.slug,q,1)+"</div>"+
