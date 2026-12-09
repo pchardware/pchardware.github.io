@@ -530,7 +530,7 @@ function paint() {
     var gm = function (m) {
       if (!m || typeof m != "object" || !m.of) return "";
       var s = "";
-      for (var i = 1; i <= m.of; i++) s += '<i style="display:inline-block;width:7px;height:' + (5 + i * 2) + 'px;margin-right:2px;border-radius:2px;background:' +
+      for (var i = 1; i <= m.of; i++) s += '<i style="display:inline-block;width:9px;height:' + (6 + i * 2) + 'px;margin-right:3px;border-radius:2px;background:' +
         (m.m >= i ? "#3b82f6" : m.m >= i - .5 ? "linear-gradient(90deg,#3b82f6 50%,rgba(127,127,127,.22) 50%)" : "rgba(127,127,127,.22)") + '"></i>';
       return '<span role="img" aria-label="' + String(m.m).replace(".", ",") + " de " + m.of + '" style="display:inline-flex;align-items:flex-end;vertical-align:-1px;margin-right:7px">' + s + "</span>";
     };
