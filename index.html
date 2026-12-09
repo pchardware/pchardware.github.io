@@ -202,7 +202,7 @@ img.bad{opacity:0}
 .psub{font-size:14.5px;margin:-4px 0 8px;color:var(--mut)}.psub a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
 .tags{display:flex;gap:6px;margin-bottom:10px;min-height:0}
 .tags span{position:static}
-.tags .pcmp{margin-left:auto;display:flex}.tags .pcmp:empty{display:none}
+.prw{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}.prw .pcmp{display:flex}.prw .pcmp:empty{display:none}
 .pcmp .xcmpf{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font-family:inherit;font-weight:600;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap}
 .pcmp .xcmpf svg{width:15px!important;height:15px!important}.pcmp .xcmpf[aria-pressed=true]{color:#1a73e8;border-color:#1a73e8}
 .nwTag{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#1a73e8;border-radius:999px;padding:3px 7px;margin-left:2px}
@@ -2034,7 +2034,7 @@ var CX=null;
 function cmpLoad(){if(!M.Cmp||CX||cmpLoad.b)return;cmpLoad.b=1;
  fetch(new URL("cmp.js",ROOT).href).then(function(r){return r.ok?r.text():null}).then(function(c){if(!c){cmpLoad.b=0;return}
   CX=new Function("X","T",c)({M:M,pub:1,esc:esc,slug:toSlug,ac:function(){return null},
-   prod:function(s){return getJSON("data/products/"+enc(s)+".json")},ev:function(v){T("cmp",v,true)},nwUsed:nwUsed},{cb:null,f:null});
+   prod:function(s){return getJSON("data/products/"+enc(s)+".json")},ev:function(v){T("cmp",v,true)},nwUsed:nwUsed,nwTags:nwTags},{cb:null,f:null});
   LK="";if(!$("vList").hidden)list();
   if(gal&&$("pCmp")&&!$("pCmp").firstChild){CX.f(gal.slug,$("pCmp"));nwTags()}nwLater()}).catch(function(){cmpLoad.b=0})}
 
@@ -2044,7 +2044,7 @@ function cmpLoad(){if(!M.Cmp||CX||cmpLoad.b)return;cmpLoad.b=1;
 
 var NW=[{id:"cmp",ev:"cmp",days:28,s:function(){return M.Cmp&&CX?String(M.Cmp.s||""):null},
   at:function(){var L=document.querySelectorAll("#vList .card .xcmpb");for(var i=0;i<L.length;i++){var r=L[i].getBoundingClientRect();if(r.width&&r.top>=70&&r.bottom<=innerHeight-150)return L[i]}return L.length?0:null},
-  tag:function(){return document.querySelector("#pCmp .xcmpf")},
+  tag:function(){return document.querySelector('#pCmp .xcmpq[aria-pressed="false"] b')},
   h:"Nuevo: comparar",t:"Toca este botón en dos o más artículos del mismo tipo y míralos lado a lado."}];
 function nwSt(id){try{return JSON.parse(localStorage.getItem("nw:"+id)||"{}")||{}}catch(e){return{}}}
 function nwPut(id,o){try{localStorage.setItem("nw:"+id,JSON.stringify(o))}catch(e){}}
@@ -2744,12 +2744,14 @@ function product(slug){
   (p.SubCategory?'<a data-nav href="./?category='+enc(norm(p.Category))+"&subcategory="+enc(norm(p.SubCategory))+'">'+esc(p.SubCategory)+"</a>":"")+"</div>"+
   '<div class="pv"><div><div class="gal" id="gal" style="background-image:url('+thumb(p)+')"><img id="gImg" alt="'+esc(p.Label)+'" width="1024" height="768">'+
   '<button class="pr" id="gPr" hidden aria-label="Anterior">'+IC.l+'</button><button class="nx" id="gNx" hidden aria-label="Siguiente">'+IC.r+'</button><span class="cnt" id="gCnt" hidden></span></div><div class="gth" id="gTh"></div></div>'+
-  '<div><div class="box"><div class="tags">'+(st?'<span class="b1">'+esc(st)+"</span>":"")+(di?'<span class="b2">'+esc(di)+"</span>":"")+stkBtn(slug,0)+'<span class="pcmp" id="pCmp"></span></div>'+
+  '<div><div class="box"><div class="tags">'+(st?'<span class="b1">'+esc(st)+"</span>":"")+(di?'<span class="b2">'+esc(di)+"</span>":"")+stkBtn(slug,0)+"</div>"+
   "<h1>"+esc(p.Label)+'</h1>'+
    
   '<div class="psub"><a data-nav href="./?category='+enc(norm(p.Category))+(p.SubCategory?"&subcategory="+enc(norm(p.SubCategory)):"")+'">'+esc(p.SubCategory||p.Category)+"</a>"+
    
-  (p.Kk&&norm(p.SubCategory||p.Category||"").indexOf(norm(p.Kk))<0?" · "+esc(p.Kk):"")+"</div>"+pxTag(p,"div")+'<div class="price'+pxRb(p)+'">'+usd(p.Price)+'</div><div class="specs">'+(p.Features||[]).map(function(f){return"<span>"+esc(f)+"</span>"}).join("")+"</div>"+
+  (p.Kk&&norm(p.SubCategory||p.Category||"").indexOf(norm(p.Kk))<0?" · "+esc(p.Kk):"")+"</div>"+pxTag(p,"div")+
+   
+  '<div class="prw"><div class="price'+pxRb(p)+'">'+usd(p.Price)+'</div><span class="pcmp" id="pCmp"></span></div><div class="specs">'+(p.Features||[]).map(function(f){return"<span>"+esc(f)+"</span>"}).join("")+"</div>"+
   '<div class="acts"><span class="qty"><button data-q="-1" aria-label="Menos">−</button><input id="pQty" type="number" min="1" max="'+qMax(slug)+'" value="'+(it?parseInt(it.qty,10)||1:1)+'"><button data-q="1" aria-label="Más">+</button></span>'+
   '<button class="btn" id="pAdd">'+IC.cart+(it?"Actualizar la cesta":"Añadir a la cesta")+"</button>"+
   '<div class="two">'+(M.Cell>0?'<button class="btn wao" data-wa="1">'+IC.wa+"Preguntar</button>":"")+'<button class="btn alt" id="pShare">'+IC.share+"Compartir</button></div></div>"+ptStrip(p)+"</div>"+'<div id="pX"></div>'+"</div></div>"+
