@@ -2045,7 +2045,7 @@ function cmpLoad(){if(!M.Cmp||CX||cmpLoad.b)return;cmpLoad.b=1;
 
 var NW=[{id:"cmp",ev:"cmp",days:28,s:function(){return M.Cmp&&CX?String(M.Cmp.s||""):null},
   at:function(){var L=document.querySelectorAll("#vList .card .xcmpb");for(var i=0;i<L.length;i++){var r=L[i].getBoundingClientRect();if(r.width&&r.top>=70&&r.bottom<=innerHeight-150)return L[i]}return L.length?0:null},
-  tag:function(){return document.querySelector('#pCmp .xst[aria-checked="false"] b')},
+  tag:function(){return document.querySelector('#pCmp .xcsn[aria-checked="false"] b')},
   h:"Nuevo: comparar",t:"Toca este botón en dos o más artículos del mismo tipo y míralos lado a lado."}];
 function nwSt(id){try{return JSON.parse(localStorage.getItem("nw:"+id)||"{}")||{}}catch(e){return{}}}
 function nwPut(id,o){try{localStorage.setItem("nw:"+id,JSON.stringify(o))}catch(e){}}

@@ -61,18 +61,18 @@ st.textContent =
   ".two.xcq{display:flex}.two.xcq>.btn{flex:none;width:46px;padding:0;gap:0;font-size:0}.two.xcq>.btn svg{margin:0}" +
   ".two.xcq>.pcmp{flex:1;min-width:0;display:flex}" +
   ".pcmp svg{margin:0;flex:none}" +
-  ".pcmp .xsw{flex:1;min-width:0;display:flex;height:46px;border-radius:10px;border:1px solid var(--bd,#d0d5dd);background:var(--card,#fff);overflow:hidden}" +
-  ".pcmp .xsw.on{border-color:" + P + ";background:rgba(26,115,232,.07)}" +
-  ".pcmp .xst{flex:1;min-width:0;border:0;background:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;color:var(--ink,#1f2328);font-family:inherit;font-weight:700;font-size:14px;line-height:1;cursor:pointer;white-space:nowrap;overflow:hidden}" +
-  ".pcmp .xsw.on .xst{color:" + P + "}" +
-  ".pcmp .xsk{width:36px;height:22px;border-radius:999px;background:#c4cad3;position:relative;flex:none;transition:background .15s}" +
-  ".pcmp .xsk::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}" +
-  ".pcmp .xsw.on .xsk{background:" + P + "}.pcmp .xsw.on .xsk::after{left:17px}" +
+  ".pcmp .xcbx{flex:1;min-width:0;display:flex;height:46px;border-radius:10px;border:1px solid var(--bd,#d0d5dd);background:var(--card,#fff);overflow:hidden}" +
+  ".pcmp .xcbx.on{border-color:" + P + ";background:rgba(26,115,232,.07)}" +
+  ".pcmp .xcsn{flex:1;min-width:0;border:0;background:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;color:var(--ink,#1f2328);font-family:inherit;font-weight:700;font-size:14px;line-height:1;cursor:pointer;white-space:nowrap;overflow:hidden}" +
+  ".pcmp .xcbx.on .xcsn{color:" + P + "}" +
+  ".pcmp .xckn{width:36px;height:22px;border-radius:999px;background:#c4cad3;position:relative;flex:none;transition:background .15s}" +
+  ".pcmp .xckn::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}" +
+  ".pcmp .xcbx.on .xckn{background:" + P + "}.pcmp .xcbx.on .xckn::after{left:17px}" +
   ".pcmp .xqf{display:flex;margin-left:auto}.pcmp .xqf i{width:24px;height:24px;border-radius:50%;border:2px solid var(--card,#fff);background:#fff center/cover no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.1);margin-left:-9px;flex:none}.pcmp .xqf i:first-child{margin-left:0}" +
   ".pcmp .xqf i.xad{background:transparent;border:1.5px dashed #9aa1ab;box-shadow:none}.pcmp .xqf i.xme{box-shadow:0 0 0 1.5px " + P + "}" +
   ".pcmp .xqv{flex:none;border:0;background:" + P + ";color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:0 10px 0 12px;display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap;overflow:hidden;max-width:110px;transition:max-width .28s ease,padding .28s ease}.pcmp .xqv:hover{background:#1557b0}" +
   ".pcmp .xqv.xin0{max-width:0;padding-left:0;padding-right:0}" +
-  "@media(prefers-reduced-motion:reduce){.pcmp .xqv,.pcmp .xsk,.pcmp .xsk::after{transition:none}}" +
+  "@media(prefers-reduced-motion:reduce){.pcmp .xqv,.pcmp .xckn,.pcmp .xckn::after{transition:none}}" +
   "#xcmpPill .xcmpN{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:#fff;color:" + P + ";font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}" +
   "#xcmpPill.xcmp-pop{animation:xcmpPop .35s ease-out}@keyframes xcmpPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}" +
   "#xcmpPill::after{content:'';position:absolute;inset:-3px;border-radius:999px;pointer-events:none;opacity:0}" +
@@ -332,12 +332,12 @@ function fichaPaint(slug) {
     row.classList.add("xcq");
     [].forEach.call(row.querySelectorAll(":scope>.btn"), function (b) { if (!b.title) { b.title = b.textContent.trim(); b.setAttribute("aria-label", b.title) } });
   }
-  el.innerHTML = '<div class="xsw' + (on ? " on" : "") + '"><button type="button" class="xst" data-xcmp="' + esc(slug) + '" role="switch" aria-checked="' + on + '" title="' +
-    (on ? "Quitar del comparador" : "Añadir al comparador") + '"><span class="xsk"></span><b>Comparar</b>' + f + "</button>" +
+  el.innerHTML = '<div class="xcbx' + (on ? " on" : "") + '"><button type="button" class="xcsn" data-xcmp="' + esc(slug) + '" role="switch" aria-checked="' + on + '" title="' +
+    (on ? "Quitar del comparador" : "Añadir al comparador") + '"><span class="xckn"></span><b>Comparar</b>' + f + "</button>" +
     (ver ? '<button type="button" class="xqv' + (slide ? " xin0" : "") + '" data-xcmpv="' + esc(slug) + '" title="Abrir el comparador">Ver' + ico("M9 6l6 6-6 6", 15) + "</button>" : "") + "</div>";
   if (X.nwTags) X.nwTags();    
    
-  var t = el.querySelector(".xst"), q = el.querySelector(".xqf"), v = el.querySelector(".xqv");
+  var t = el.querySelector(".xcsn"), q = el.querySelector(".xqf"), v = el.querySelector(".xqv");
   if (v) v.classList.remove("xin0"), v.style.transition = "none";
   while (q && t.scrollWidth > t.clientWidth + 1) { var i = q.querySelector("i:not(.xme):not(.xad)") || q.querySelector("i"); if (!i) { q.remove(); break } i.remove(); if (!q.firstChild) q.remove() }
   if (v) {
