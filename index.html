@@ -2745,7 +2745,7 @@ function product(slug,x){
  var st=x?"":note(M.Not1,p),di=x?"":note(M.Not2,p),it=x?null:getCart().items.filter(function(i){return i.productId===slug})[0];
  var rel=all.filter(function(o){return o!==p&&o.slug!==slug&&o.Category===p.Category&&o.SubCategory===p.SubCategory})
   .sort(function(a,b){return Math.abs(a.Price-p.Price)-Math.abs(b.Price-p.Price)}).slice(0,12);
- v.innerHTML=(x?"":'<div class="crumb"><a data-nav href="./?category='+enc(norm(p.Category))+'">'+esc(p.Category)+"</a>"+(p.SubCategory?"›":"")+
+ v.innerHTML=(!p.Category?"":'<div class="crumb"><a data-nav href="./?category='+enc(norm(p.Category))+'">'+esc(p.Category)+"</a>"+(p.SubCategory?"›":"")+
   (p.SubCategory?'<a data-nav href="./?category='+enc(norm(p.Category))+"&subcategory="+enc(norm(p.SubCategory))+'">'+esc(p.SubCategory)+"</a>":"")+"</div>")+
   '<div class="pv"><div><div class="gal" id="gal" style="background-image:url('+(x?esc(x.xi||""):thumb(p))+')"><img id="gImg" alt="'+esc(p.Label)+'" width="1024" height="768">'+
   '<button class="pr" id="gPr" hidden aria-label="Anterior">'+IC.l+'</button><button class="nx" id="gNx" hidden aria-label="Siguiente">'+IC.r+'</button><span class="cnt" id="gCnt" hidden></span></div><div class="gth" id="gTh"></div></div>'+
