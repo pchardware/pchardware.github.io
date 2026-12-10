@@ -20,7 +20,17 @@
 
 
 "use strict";
-if (X.M && X.M.Cmp && !X.pub) return T;    
+
+
+
+if (X.M && X.M.Cmp && !X.pub) {
+  window.__xcmpTeam = function (s) {
+    var a = X.ac && X.ac();
+    if (!a || !a.t || !s.length) return Promise.resolve(null);
+    return fetch(X.url + "/cmp", { method: "POST", body: JSON.stringify({ t: a.t, s: s }) }).then(function (r) { return r.ok ? r.json() : null }, function () { return null });
+  };
+  return T;
+}
 if (window.__xcmpCk) window.removeEventListener("click", window.__xcmpCk, true);
 var esc = X.esc, MAX = 8, P = "#1a73e8";
 var NOTE = "Las características se muestran a modo informativo y pueden contener errores. Antes de comprar, confirma con nosotros los datos que sean decisivos para ti.";
@@ -222,6 +232,13 @@ document.head.appendChild(st);
 
  
 var IDX = null, IDXp = null;
+ 
+var XT = {};
+function xtra(p) {
+  var s = p.slug;
+  XT[s] = { l: p.Label, pr: p.Price > 0 ? p.Price : null, f: p.Features || [], c: p.SubCategory || p.Category || "", v: "", slug: s, img: p.xi || "", h: p.xh, x: 1 };
+  if (IDX && (!IDX[s] || IDX[s].x)) IDX[s] = XT[s];
+}
 function idx() {
   if (IDX) return Promise.resolve(IDX);
   if (!IDXp) IDXp = fetch("data/products-index.json").then(function (r) { return r.json() }).then(function (d) {
@@ -229,6 +246,7 @@ function idx() {
     Object.keys(d || {}).forEach(function (c) { Object.keys(d[c] || {}).forEach(function (s) { (d[c][s] || []).forEach(function (p) {
       var k = p.Slug || X.slug(p.Label); m[k] = { l: p.Base || p.Label, pr: p.Price, f: p.Features || [], c: s || c, v: Math.floor((Date.parse(p.Update) || 0) / 1000).toString(36), slug: k };
     }) }) });
+    Object.keys(XT).forEach(function (k) { if (!m[k]) m[k] = XT[k] });
     IDX = m; return m;
   }).catch(function () { IDXp = null; return {} });
   return IDXp;
@@ -278,7 +296,7 @@ function pill(msg, ok) {
   if (fe && fe.getAttribute("data-s")) fichaPaint(fe.getAttribute("data-s")); else pillVis();
 }
  
-function thumb(s) { var p = IDX && IDX[s]; return p ? "images/products/" + encodeURIComponent(s) + "-0.webp?v=" + p.v : "" }
+function thumb(s) { var p = IDX && IDX[s]; if (p && p.x) return p.img; return p ? "images/products/" + encodeURIComponent(s) + "-0.webp?v=" + p.v : "" }
 function face(s, cls) { var u = thumb(s); return "<i" + (cls ? ' class="' + cls + '"' : "") + (u ? ' style="background-image:url(' + u + ')"' : "") + "></i>" }
 function fichaPaint(slug) {
   var el = document.getElementById("pCmp");
@@ -384,7 +402,10 @@ window.addEventListener("click", window.__xcmpCk, true);
 var cb0 = T.cb, f0 = T.f;
 T.cb = function (p) {
   var s = p && p.slug, h = cb0 ? cb0(p) || "" : "";
-  if (!s || p.xch) return h;    
+  if (!s || p.xch) return h;
+  
+
+  if (p.xh) { if (p.nf || (X.pub && !window.__xcmpTeam)) return h; xtra(p) }
   visSoon();    
   var on = has(s);
   return h + '<button type="button" class="xcmpb" data-xcmp="' + esc(s) + '" aria-pressed="' + on + '" title="' + (on ? "Quitar del comparador" : "Añadir al comparador") + '">' + ico(ICMP, 17) + "</button>";
@@ -427,7 +448,16 @@ function fromSpec(s, d) {
 function askPub(a) {
   BUSY = 1;
   var get = X.prod || function (s) { return fetch("data/products/" + encodeURIComponent(s) + ".json").then(function (r) { if (!r.ok) throw r.status; return r.json() }) };
-  return Promise.all(a.map(function (s) { return get(s).then(function (d) { return fromSpec(s, d) }, function () { return fromSpec(s, null) }) })).then(function (L) {
+  var tm = window.__xcmpTeam, own = a.filter(function (s) { return !!XT[s] && !!tm }), put = a.filter(function (s) { return own.indexOf(s) < 0 });
+  return Promise.all(put.map(function (s) { return get(s).then(function (d) { return fromSpec(s, d) }, function () { return fromSpec(s, null) }) })
+    .concat(own.length ? [tm(own)] : [])).then(function (L) {
+     
+    var D = own.length ? L.pop() : null, TH = {}, TE = [], TO = [];
+    own.forEach(function (s) {
+      var x = D && (D.items || []).filter(function (y) { return y.s === s })[0];
+      L.push(x && !x.none ? { s: s, secs: x.secs || [], rk: x.rk || {}, type: x.type, none: false, _h: {}, _e: [], _o: [] } : fromSpec(s, null));
+    });
+    if (D) { TH = D.help || {}; TE = D.ess || []; TO = D.order || [] }
     BUSY = 0; RES.err = null;
     var help = {}, ess = [], ord = [];
     L.forEach(function (x) {
@@ -437,6 +467,9 @@ function askPub(a) {
        
       x._o.forEach(function (k, i) { if (ord.indexOf(k) >= 0) return; var p = i ? ord.indexOf(x._o[i - 1]) : -1; ord.splice(p + 1, 0, k) });
     });
+    Object.keys(TH).forEach(function (k) { if (!help[k]) help[k] = TH[k] });
+    TE.forEach(function (k) { if (ess.indexOf(k) < 0) ess.push(k) });
+    TO.forEach(function (k) { if (ord.indexOf(k) < 0) ord.push(k) });
     RES.help = help; RES.ess = ess; RES.order = ord;
     if (L.every(function (x) { return x.none })) RES.err = "No se pudo comparar";
   });
@@ -662,9 +695,10 @@ function paint() {
     };
      
     var card = function (x) {
-      var img = x.gone ? "" : '<img alt="" src="images/products/' + encodeURIComponent(x.s) + "-0.webp?v=" + x.p.v + '">';
-      return '<div class="xcpc' + (x.s === NEWS ? " xcnew" : "") + '"><span class="xcpic' + (x.gone ? "" : ' xczi" data-xzm="' + esc(x.s) + '" data-xzv="' + x.p.v) + '">' + img + '</span><div class="xcpt"><span class="xcty">' + esc(x.r.type || x.p.c || "") + (x.gone ? " · ya no está publicado" : "") + "</span>" +
-        (x.gone ? '<span class="xcnm">' + esc(x.p.l) + "</span>" : '<a data-nav href="a/' + encodeURIComponent(x.s) + '.html" data-xgo>' + esc(x.p.l) + "</a>") +
+       
+      var img = x.gone ? "" : '<img alt="" src="' + (x.p.x ? esc(x.p.img) : "images/products/" + encodeURIComponent(x.s) + "-0.webp?v=" + x.p.v) + '">';
+      return '<div class="xcpc' + (x.s === NEWS ? " xcnew" : "") + '"><span class="xcpic' + (x.gone || x.p.x ? "" : ' xczi" data-xzm="' + esc(x.s) + '" data-xzv="' + x.p.v) + '">' + img + '</span><div class="xcpt"><span class="xcty">' + esc(x.r.type || x.p.c || "") + (x.gone ? " · ya no está publicado" : "") + "</span>" +
+        (x.gone ? '<span class="xcnm">' + esc(x.p.l) + "</span>" : '<a data-nav href="' + (x.p.x ? esc(x.p.h) : "a/" + encodeURIComponent(x.s) + ".html") + '" data-xgo>' + esc(x.p.l) + "</a>") +
         (x.gone || x.p.pr == null ? "" : '<span class="xcpr">' + money(x.p.pr) + "</span>") + "</div>" +
         '<button type="button" class="xcrm" data-xrm="' + esc(x.s) + '" aria-label="Quitar" title="Quitar">' + ico("M6 6l12 12M18 6L6 18", 15) + "</button></div>";
     };

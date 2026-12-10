@@ -2496,7 +2496,7 @@ function xAll(){if(COMO||!TX||!TX.xp)return[];var a=TX.xp(F)||[];if(a!==XA0){XA0
 var KICK_SHORT={microprocesador:"Micro",memoria_ram:"RAM",disco_solido:"SSD",tarjeta_grafica:"Gráfica",disco_duro:"HDD"};
 function kickTx(p){var s=p.SubCategory||p.Category||"",k=p.Kk||"";return k&&norm(s).indexOf(norm(k))<0?((KICK_SHORT[norm(s)]||s)?(KICK_SHORT[norm(s)]||s)+" · ":"")+k:s}
 function card(p){var on=inCart(p.slug),h=p.xh?esc(p.xh):pUrl(p.slug);
- return'<article class="card'+(p.xh?" xtra":"")+'"><a class="pic" data-nav href="'+h+'"><img loading="lazy" decoding="async" width="400" height="300" alt="" src="'+(p.xh?esc(p.xi||""):thumb(p))+'">'+badges(p)+(TX&&TX.cb&&!COMO?TX.cb(p):"")+(CX&&!p.xh?CX.cb(p):"")+"</a>"+stkBtn(p.slug,0,1)+
+ return'<article class="card'+(p.xh?" xtra":"")+'"><a class="pic" data-nav href="'+h+'"><img loading="lazy" decoding="async" width="400" height="300" alt="" src="'+(p.xh?esc(p.xi||""):thumb(p))+'">'+badges(p)+(TX&&TX.cb&&!COMO?TX.cb(p):"")+(CX?CX.cb(p):"")+"</a>"+stkBtn(p.slug,0,1)+
   '<div class="info"><span class="kick">'+esc(kickTx(p))+'</span><a class="name" data-nav href="'+h+'">'+esc(p.Label)+'</a><span class="feat">'+esc((p.Features||[]).join(", "))+"</span>"+
   pxTag(p)+'<div class="row'+pxRb(p)+'"><span class="price">'+(p.Price>0?usd(p.Price):"")+"</span>"+(p.xh?"":'<button class="add'+(on?" on":"")+'" data-add="'+esc(p.slug)+'" aria-label="Cesta">'+(on?IC.ok:IC.plus)+"</button>")+"</div></div></article>"}
 
