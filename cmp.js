@@ -428,9 +428,11 @@ T.cb = function (p) {
   var on = has(s);
   return h + '<button type="button" class="xcmpb" data-xcmp="' + esc(s) + '" aria-pressed="' + on + '" title="' + (on ? "Quitar del comparador" : "Añadir al comparador") + '">' + ico(ICMP, 17) + "</button>";
 };
-T.f = function (slug, el) {
+T.f = function (slug, el, x) {
   if (f0) f0(slug, el);
   if (!el) return;
+   
+  if (x && x.xh && !x.nf && window.__xcmpTeam) xtra(x);
   if (X.pub) {    
     el.setAttribute("data-s", slug); fichaPaint(slug); return;
   }
