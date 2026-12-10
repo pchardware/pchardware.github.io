@@ -38,7 +38,7 @@ var KEY = "xcmp:" + String(document.baseURI || location.href).split(/[?#]/)[0];
 var ICMP = "M4 8h13M14 4l4 4-4 4M20 16H7M10 12l-4 4 4 4";
 function ico(d, s) { s = s || 16; return '<svg viewBox="0 0 24 24" style="width:' + s + "px;height:" + s + 'px;stroke-width:2" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="' + d + '"/></svg>' }
 function sel() { try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a.filter(function (s) { return typeof s == "string" }) : [] } catch (e) { return [] } }
-function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)) } catch (e) {} }
+function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)) } catch (e) {} xsPut(a) }
 function has(s) { return sel().indexOf(s) >= 0 }
 
 var st = document.getElementById("xcmpSt"); if (st) st.remove();
@@ -238,8 +238,25 @@ function xtra(p) {
   var s = p.slug;
   XT[s] = { l: p.Label, pr: p.Price > 0 ? p.Price : null, f: p.Features || [], c: p.SubCategory || p.Category || "", v: "", slug: s, img: p.xi || "", h: p.xh, x: 1 };
   if (IDX && (!IDX[s] || IDX[s].x)) IDX[s] = XT[s];
+  if (has(s)) xsPut(sel());    
+}
+
+
+
+var KX = KEY + ":x";
+function xsGet() { try { var o = JSON.parse(localStorage.getItem(KX) || "{}"); return o && typeof o == "object" ? o : {} } catch (e) { return {} } }
+function xsPut(a) {
+  var o = xsGet(), n = {};
+  a.forEach(function (s) { var t = XT[s] || o[s]; if (t) n[s] = t });
+  try { if (Object.keys(n).length) localStorage.setItem(KX, JSON.stringify(n)); else localStorage.removeItem(KX) } catch (e) {}
+}
+function xsLoad() {
+  if (X.pub && !window.__xcmpTeam) return;    
+  var o = xsGet();
+  sel().forEach(function (s) { if (!XT[s] && o[s]) { XT[s] = o[s]; if (IDX && !IDX[s]) IDX[s] = o[s] } });
 }
 function idx() {
+  xsLoad();
   if (IDX) return Promise.resolve(IDX);
   if (!IDXp) IDXp = fetch("data/products-index.json").then(function (r) { return r.json() }).then(function (d) {
     var m = {};
@@ -270,6 +287,7 @@ function anyPair() { return groups(sel()).some(function (g) { return g.its.lengt
 function pill(msg, ok) {
   var b = document.getElementById("xcmpPill");
   if (!sel().length) { if (b) b.remove(); var fe0 = document.getElementById("pCmp"); if (fe0 && fe0.getAttribute("data-s")) fichaPaint(fe0.getAttribute("data-s")); return }
+  xsLoad();
   if (!IDX) { idx().then(function () { pill(msg) }); return }    
   var a = cur();
   
@@ -498,6 +516,7 @@ function open() {
   document.body.appendChild(bg);
   document.addEventListener("keydown", onKey);
    
+  xsLoad();
   var q = ask();
   paint();
   Promise.all([idx(), q]).then(function () { paint(); if (NEWS) setTimeout(function () { NEWS = null }, 50) });
