@@ -114,9 +114,6 @@ html[data-sel="2"] #contacto,html[data-sel="3"] #contacto{position:relative}
 #cats{gap:22px;padding:2px 0 0;border-bottom:1px solid var(--line)}
 #cats .chip{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:13px 1px 11px;font-size:15px;font-weight:600;color:var(--mut)}
 #cats .chip.on{color:var(--ink);border-bottom-color:var(--ink)}
-#kws{padding-top:8px}
-#kws .chip{border:0;background:var(--soft2);border-radius:6px;padding:4px 9px;font-size:12.5px;color:var(--ink3)}
-#kws .chip.on{background:var(--ink);color:#fff}
 .tools{display:flex;align-items:center;gap:10px;padding:10px 0 12px}
 .tools select{margin-left:auto;border:1px solid var(--line);border-radius:10px;height:36px;padding:0 10px;background:var(--card);font-size:13.5px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:28px}
@@ -1134,7 +1131,6 @@ box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 32%,transparent)}
   <div id="hero" data-hb="hero" hidden></div>
   <div id="home" hidden></div>
   <div class="chips sm" id="subs"></div>
-  <div class="chips sm kw" id="kws"></div>
   <h2 id="allh" hidden>Todos los artículos</h2>
   <div class="tools">
    <select id="sort" aria-label="Ordenar por"><option value="new">Recientes</option><option value="asc">Más económicos</option><option value="desc">Más costosos</option></select></div>
@@ -2472,7 +2468,7 @@ function route(keep){
  if(p){if(tView("ficha",p))T(bySlug[p]?"p":"gone",p);product(p);if(!keep)window.scrollTo(0,0);return}
  if(cart){tView("cesta","");cartView();if(!keep)window.scrollTo(0,0);return}
  if(arm){tView("armador",arm);tabs(true);if(document.activeElement!=$("q"))$("q").value="";bView();if(!keep){window.scrollTo(0,u.get("c")==null?bY:0);if(u.get("c")==null)bY=0}return}
- F.category=u.get("category")||"";F.subcategory=u.get("subcategory")||"";F.feature=u.get("feature")||"";F.search=u.get("search")||"";F.sort=u.get("sort")||"new";
+ F.category=u.get("category")||"";F.subcategory=u.get("subcategory")||"";F.feature="";F.search=u.get("search")||"";F.sort=u.get("sort")||"new";
  if($("q").value!=F.search&&document.activeElement!=$("q"))$("q").value=F.search;
  tView(F.category||F.subcategory||F.feature?"listado":"portada",F.category+"|"+F.subcategory+"|"+F.feature);
  if(F.category&&F.category!=tF.c)T("cat",F.category);if(F.subcategory&&(F.category!=tF.c||F.subcategory!=tF.s))T("sub",F.category+":"+F.subcategory);
@@ -2717,12 +2713,7 @@ function list(){
  $("subs").innerHTML=sl.map(function(s){var k=norm(s),c=SUB_SHORT[k];return chip(c||s,k==F.subcategory,"sub",k).replace("<button ",c?'<button title="'+esc(s)+'" ':"<button ")}).join("");
  var pool=scope.filter(function(p){return!F.subcategory||norm(p.SubCategory)==F.subcategory});
   
- var fr={},lab={};pool.forEach(function(p){var seen={};p.w.forEach(function(w,i){var k=p.f[i];if(!k||seen[k])return;seen[k]=1;fr[k]=(fr[k]||0)+1;lab[k]=w})});
- var mn=Math.ceil(pool.length*.05),mx=Math.floor(pool.length*.7);
- var kws=Object.keys(fr).filter(function(k){return fr[k]>=mn&&fr[k]<=mx}).sort(function(a,b){return fr[b]-fr[a]}).slice(0,15);
- if(F.feature&&kws.indexOf(F.feature)<0)kws.unshift(F.feature);
- $("kws").innerHTML=kws.map(function(k){return chip(lab[k]||k,k==F.feature,"kw",k)}).join("");
- $("subs").hidden=$("kws").hidden=hm;
+ $("subs").hidden=hm;
  chipsScroll();
  var ws=qWords(F.search);
  var res=pool.filter(function(p){if(F.feature&&p.f.indexOf(F.feature)<0)return false;return qHit(p.t,ws)});
