@@ -833,5 +833,16 @@ function getPref(k) { try { return localStorage.getItem("xcmp:pref:" + k) || "" 
 function setPref(k, v) { try { localStorage.setItem("xcmp:pref:" + k, v) } catch (e) {} }
 function difOnly() { return getPref("dif") == "1" }
 
+
+
+window.__xcmpUpd = function (s) {
+  if (!document.getElementById("xcmpBg") || sel().indexOf(s) < 0 || BUSY) return;
+  ask().then(function () {
+    var b = document.querySelector("#xcmpWin .xcbd"), y = b ? b.scrollTop : 0;
+    paint();
+    b = document.querySelector("#xcmpWin .xcbd"); if (b) b.scrollTop = y;
+  });
+};
+
 pill();
 return T;

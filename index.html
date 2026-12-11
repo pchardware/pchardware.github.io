@@ -163,6 +163,8 @@ img.bad{opacity:0}
 .qchip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qchip svg{flex:none;width:15px;height:15px}
 .qchip>i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.16)}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-items:center}.qchips>svg{flex:none;width:17px;height:17px;color:var(--mut);margin-right:2px}
+.qchip.bad{background:#fff4e5;color:#b54708;box-shadow:inset 0 0 0 1px #f8c98a}.qchip.bad>i{background:#fde3c0}
 .qnone{display:flex;flex-direction:column;align-items:center;gap:14px}
 .qnone b{color:var(--ink)}
 .qnone div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -1161,7 +1163,7 @@ box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 32%,transparent)}
   <div id="home" hidden></div>
   <div class="chips sm" id="subs"></div>
   <h2 id="allh" hidden>Todos los artículos</h2>
-  <div class="tools"><button type="button" class="qchip" id="qChip" data-qa="off" hidden></button>
+  <div class="tools"><span class="qchips" id="qChip" hidden></span>
    <select id="sort" aria-label="Ordenar por"><option value="new">Recientes</option><option value="asc">Más económicos</option><option value="desc">Más costosos</option></select></div>
   <div id="qX" hidden></div>
   <div class="grid" id="grid"><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div></div>
@@ -2850,7 +2852,9 @@ window.addEventListener("resize",function(){clearTimeout(chipsScroll.t);chipsScr
 function qScope(){var s="";if(F.subcategory)all.some(function(p){if(norm(p.SubCategory)==F.subcategory){s=SUB_SHORT[F.subcategory]||p.SubCategory;return true}});
  if(!s&&F.category)cats.some(function(c){if(norm(c.name)==F.category){s=c.name;return true}});return s}
 function qMark(){var v=$("q").value.trim(),c=$("qChip");$("searchBox").classList.toggle("on",!!v);$("qClr").hidden=!v;if(!$("qClr").firstChild)$("qClr").innerHTML=IC.x;
- c.hidden=!F.search;if(F.search)c.innerHTML=IC.search+"<span>"+esc(F.search)+"</span><i>"+IC.x+"</i>"}
+ var w=qRaw(F.search);c.hidden=!w.length;c.innerHTML=w.length?IC.search+w.map(function(x,i){return'<button type="button" class="qchip'+(QB.indexOf(x)>=0?" bad":"")+'" data-qa="rm" data-w="'+esc(x)+'" aria-label="Quitar '+esc(x)+'"><span>'+esc(x)+"</span><i>"+IC.x+"</i></button>"}).join(""):""}
+function qRaw(s){return String(s||"").split(" ").filter(Boolean)}
+var QB=[];
 function list(){
  tabs(false);
  var tf=!!(TX&&TX.flt&&!COMO&&TX.flt(F)),hm=home(!tf&&!F.category&&!F.subcategory&&!F.feature&&!F.search);
@@ -2877,9 +2881,11 @@ function list(){
  $("grid").innerHTML=(!hm&&!F.category&&!F.feature&&!F.search&&res.length&&bList().length?bPromo():"")+res.slice(0,LN).map(card).join("")+
   (res.length>LN?'<button type="button" class="btn alt more" id="more">'+moreTx()+"</button>":"");
  if(TX)TX.q(F.search,$("qX"));else $("qX").hidden=true;
+ QB=res.length||!F.search?[]:qRaw(F.search).filter(function(w){var x=qWords(w);return x.length&&!pool.some(function(p){return qHit(p.t,x)})});
  qMark();
  $("state").hidden=res.length>0;if(!res.length){if(F.search){var sc=qScope(),any=sc&&all.concat(xAll()).some(function(p){return qHit(p.t,ws)});
-  $("state").innerHTML='<div class="qnone"><span>Sin resultados para <b>«'+esc(F.search)+'»</b>'+(sc?" en <b>"+esc(sc)+"</b>":"")+'</span><div>'+(any?'<button type="button" class="pri" data-qa="all">Buscar en todo el catálogo</button>':"")+'<button type="button" data-qa="off">Quitar búsqueda</button></div></div>'}
+  var bl=QB.map(function(w){return"<b>«"+esc(w)+"»</b>"}).join(" ni "),left=qRaw(F.search).length>QB.length,rmB=!any&&QB.length&&left;
+  $("state").innerHTML='<div class="qnone"><span>'+(!any&&QB.length?"Ninguno tiene "+bl+(sc?" en <b>"+esc(sc)+"</b>":""):'Sin resultados para <b>«'+esc(F.search)+'»</b>'+(sc?" en <b>"+esc(sc)+"</b>":""))+'</span><div>'+(any?'<button type="button" class="pri" data-qa="all">Buscar en todo el catálogo</button>':"")+(rmB?'<button type="button" class="pri" data-qa="rm" data-w="'+esc(QB.join(" "))+'">Quitar '+QB.map(function(w){return"«"+esc(w)+"»"}).join(" y ")+'</button>':"")+'<button type="button" data-qa="off">Quitar búsqueda</button></div></div>'}
   else $("state").textContent="No hay artículos con ese filtro."}
   
  clearTimeout(tQ);if(F.search){var sq=F.search.toLowerCase().slice(0,40),z=!res.length;tQ=setTimeout(function(){T("q",sq,true);if(z)T("q0",sq,true)},2500)}}
@@ -3849,7 +3855,8 @@ document.addEventListener("change",function(e){var t=e.target;
  else if(t.dataset.ci!=null){var cv=Math.min(99,Math.max(0,parseInt(t.value,10)||0));if(!cv){czSave(t.dataset.ci);T("rm",t.dataset.ci)}setQty(t.dataset.ci,cv);cartView()}});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-qa]");if(!b)return;e.preventDefault();e.stopPropagation();clearTimeout(qT);
  if(!$("vBuild").hidden){$("q").value="";qMark();$("q").dispatchEvent(new Event("input"));return}
- if(b.dataset.qa=="off"){$("q").value="";F.search=""}else{F.category=F.subcategory=F.feature=""}qMark();go(qs(),true)},true);
+ if(b.dataset.qa=="rm"){var dr=qRaw(b.dataset.w);F.search=qRaw(F.search).filter(function(x){return dr.indexOf(x)<0}).join(" ");$("q").value=F.search}
+ else if(b.dataset.qa=="off"){$("q").value="";F.search=""}else{F.category=F.subcategory=F.feature=""}qMark();go(qs(),true)},true);
 var qT;$("q").addEventListener("input",function(){qMark();clearTimeout(qT);var v=this.value;qT=setTimeout(function(){var fb=!$("vBuild").hidden;if(fb){if(!v.trim())return;F.category=F.subcategory=F.feature=""}F.search=v.trim();go(qs(),!fb)},300)});
 var tx=null;document.addEventListener("touchstart",function(e){tx=e.target.closest("#gal,#zoom")&&e.touches.length==1?e.touches[0].clientX:null},{passive:true});
 document.addEventListener("keydown",function(e){if($("zoom").hidden)return;if(e.key=="Escape")zClose();else if(e.key=="ArrowLeft"||e.key=="ArrowRight")step(e.key=="ArrowRight"?1:-1)});
@@ -3901,7 +3908,9 @@ if("serviceWorker" in navigator&&location.protocol!="file:"){
  navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.t!="upd")return;
   if(/\/data\/(manifest|products-index)\.json$/.test(d.url))upd.data=1;
   else if(/\/data\/builder\.json$/.test(d.url)){if(BL){BT=0;bLoad()}}
-  else if(/\/data\/products\/[^\/]+\.json$/.test(d.url)){if(gal&&!gal.cz&&$("pSpecBox")&&d.url==new URL("data/products/"+enc(gal.slug)+".json",ROOT).href)pDetail(gal.slug,1)}
+  else if(/\/data\/products\/[^\/]+\.json$/.test(d.url)){if(gal&&!gal.cz&&$("pSpecBox")&&d.url==new URL("data/products/"+enc(gal.slug)+".json",ROOT).href)pDetail(gal.slug,1);
+    
+   if(window.__xcmpUpd)try{__xcmpUpd(decodeURIComponent(d.url.replace(/^.*\/data\/products\/|\.json$/g,"")))}catch(x){}}
   else if(d.url==ROOT)upd.page=1;
   updApply()})}
 load();
