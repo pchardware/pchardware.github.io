@@ -3609,7 +3609,7 @@ function bPick(si){var s=BD.slots[si],cur=PC.p[si],need=bNeed()[si]!=null,cp=cur
  var its=Object.keys(BD.items).filter(function(k){return BD.items[k].s==si&&bySlug[k]}).map(function(k){return{k:k,p:bySlug[k],bad:bBad(k,si)}})
   .sort(function(a,b){return a.p.Price-b.p.Price});
  function row(x){var d=x.p.Price-cp;
-  return'<button class="br bo" data-bp="'+esc(x.k)+'"><img loading="lazy" alt="" src="'+thumb(x.p)+'"><span><span class="name">'+nmH(x.p)+'</span><span class="feat">'+esc((x.p.Features||[]).join(", "))+"</span>"+
+  return'<button class="br bo" data-bp="'+esc(x.k)+'"><img loading="lazy" alt="" src="'+thumb(x.p)+'"><span><span class="name">'+nmH(x.p)+'</span>'+ 
    (x.bad.length?'<span class="bw">Cambia también: '+esc(x.bad.map(function(j){return BD.slots[j].n}).join(", "))+"</span>":"")+"</span>"+
    '<span class="bside"><span class="lt">'+money(x.p.Price)+"</span>"+(x.k==cur?'<span class="bd on">'+IC.chk+"Elegido</span>":cur?'<span class="bd">'+(d>0?"+ "+money(d):d<0?"− "+money(-d):"mismo precio")+"</span>":"")+"</span></button>"}
  var ok=its.filter(function(x){return!x.bad.length}),no=its.filter(function(x){return x.bad.length});
