@@ -2447,6 +2447,7 @@ function route(keep){
  var u=new URLSearchParams(location.search),pm=location.pathname.match(/\/a\/([^\/]+)\.html$/),p=pm?decodeURIComponent(pm[1]):u.get("p"),cart=pm?null:u.get("cart"),arm=!pm&&!p&&!cart&&bList().length&&u.has("armar")?(u.get("armar")||"*"):null;
  document.body.classList.toggle("czon",!!cart&&!p);if(!cart)czU=null;
  var accOn=$("vAcc").hidden?null:$("vAcc").dataset.s;$("vX").hidden=$("vAcc").hidden=true;
+ if(!pm&&u.has("uso")&&!$("vList").hidden)listY=window.scrollY;
  gesBtn(!pm&&(u.has("gestion")||u.has("uso")));
  if(!pm&&u.get("cuenta")=="compras"){go("./?compras",1);return}
  if(!pm&&u.has("compras")){if(!AC||!AC.t){go("./",1);return}
