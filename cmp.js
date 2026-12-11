@@ -129,7 +129,11 @@ st.textContent =
   "@media(max-width:700px){#xcmpWin .xch.xchl2 b{flex:none}#xcmpWin .xclgd{font-size:11.5px;white-space:normal;line-height:1.2;flex:1;min-width:0;justify-content:flex-end;text-align:right}}" +
    
   "#xcmpWin .xvb tbody td{text-align:right}#xcmpWin .xvb tbody td .xcbar{margin-left:auto}#xcmpWin .xvb tbody tr.xchr td{text-align:left}" +
-  "#xcmpWin .xcno{color:#9ca3af;font-size:13px}#xcmpWin .xcpct{color:#9ca3af;font-weight:400;margin-left:2px}" +
+  "#xcmpWin .xcno{color:#9ca3af;font-size:13px}" +
+  "#xcmpWin .xcqw{position:relative;display:inline-flex}#xcmpWin .xcqm{display:inline-flex;width:22px;height:22px;border-radius:50%;border:0;background:none;box-shadow:inset 0 0 0 1.5px #c2c8d0;color:#9ca3af;align-items:center;justify-content:center;font:700 12px/1 system-ui,sans-serif;cursor:pointer;padding:0}" +
+  "#xcmpWin .xcqp{position:absolute;right:0;top:calc(100% + 6px);z-index:6;display:flex;align-items:center;gap:10px;background:#111827;color:#fff;font-size:12.5px;font-weight:400;border-radius:10px;padding:9px 11px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);text-align:left}" +
+  "#xcmpWin .xcqp a{color:#93c5fd;font-weight:600;text-decoration:none}" +
+  "#xcmpWin .xcpct{color:#9ca3af;font-weight:400;margin-left:2px}" +
   "#xcmpWin .xclb{color:#6b7280}#xcmpWin .xclb[data-xhp]{cursor:pointer}#xcmpWin .xclb[data-xhp]:hover{color:#111827}" +
    
   "#xcmpWin .xcpc{position:relative;display:flex;flex-direction:column;min-width:0}" +
@@ -444,7 +448,7 @@ T.f = function (slug, el, x) {
 
  
 var NEWS = null;    
-var RES = {}, BUSY = 0, HOPEN = {}, HROWS = [];
+var RES = {}, BUSY = 0, HOPEN = {}, HROWS = [], QM = [];    
 
 
 function stat() { return !!(X.pub || (X.M && X.M.Cmp)) }
@@ -452,7 +456,7 @@ function fromSpec(s, d) {
   var secs = [], rk = {}, help = {}, ess = [], ord = [];
   ((d && d.SpecS) || []).forEach(function (S) {
     var ks = S.k || [];
-    secs.push({ title: S.t || "", note: S.n || "", bars: !!S.b, rows: S.r || [], keys: ks });
+    secs.push({ title: S.t || "", note: S.n || "", bars: !!S.b, rows: S.r || [], keys: ks, dflt: S.d || null });
     ks.forEach(function (k, i) {
       if (!k) return;
       if (!S.b && ord.indexOf(k) < 0) ord.push(k);
@@ -590,7 +594,7 @@ function paint() {
       return (px === py ? 0 : px < py ? -1 : 1) || String(x.p.l).localeCompare(String(y.p.l), "es");
     });
      
-    HROWS = [];
+    HROWS = []; QM = [];
     var HM = RES.help || {};
      
     var hpOf = function (key, cs, es) {
@@ -645,6 +649,14 @@ function paint() {
       var S = secs[t];
       return { t: t, rows: S.rows.map(function (R) {
         var cs = its.map(function (x, i) { return R.c[i] || null });
+        
+
+        var k0 = (cs.filter(Boolean)[0] || {}).k;
+        if (k0 && !S.bars) cs = cs.map(function (c, i) {
+          if (c) return c;
+          var d = null; (its[i].r.secs || []).forEach(function (sc) { if (!d && sc.dflt && sc.dflt[k0]) d = sc.dflt[k0] });
+          return d ? { v: d[1], k: k0 } : null;
+        });
         var vs = cs.map(function (c) { return c ? String(c.v) : "" });
         var hp = null, sc, html;
         var es = cs.some(function (c) { return c && c.k && (RES.ess || []).indexOf(c.k) >= 0 });
@@ -708,8 +720,10 @@ function paint() {
     var cell = function (R, i) {
       var c = R.cs[i];
       if (R.sk) return sk(R.sk[1 + i % 3] + 30);
-       
-      if (!c) return '<span class="xcno">No especificado</span>';
+      
+
+
+      if (!c) { QM.push({ n: R.n, l: its[i].p.l }); return '<span class="xcqw"><button type="button" class="xcqm" data-xqm="' + (QM.length - 1) + '" aria-label="Dato por confirmar">?</button></span>' }
       var v = '<span class="xcv">' + (R.win[i] ? (R.es ? seal(26) : '<i class="xcck">' + ico("M5 12l5 5L20 7", 11) + "</i>") : "") + "<span>" + R.html[i] + "</span></span>";
       if (R.bar && R.bar[i] != null) v += '<span class="xcbar"><span style="width:' + R.bar[i] + '%"></span></span>';
       return v;
@@ -792,6 +806,17 @@ function paint() {
       var nb = w.querySelector('[data-xhp="' + b.getAttribute("data-xhp") + '"]');
       if (nb) bd.scrollTop += nb.getBoundingClientRect().top - t0;
     }
+  } });
+   
+  var qpx = function () { var o = w.querySelector(".xcqp"); if (o) o.remove() };
+  w.onclick = function (e) { if (!e.target.closest(".xcqm,.xcqp")) qpx() };
+  [].forEach.call(w.querySelectorAll("[data-xqm]"), function (b) { b.onclick = function () {
+    var on = b.parentNode.querySelector(".xcqp"); qpx(); if (on) return;
+    var q = QM[+b.getAttribute("data-xqm")]; if (!q) return;
+    var p = document.createElement("span"); p.className = "xcqp";
+    p.innerHTML = "<span>Dato por confirmar</span>" + (X.wa ? '<a target="_blank" rel="noopener" href="' + esc(X.wa("Hola, ¿me confirman «" + q.n + "» de " + q.l + "?")) + '">Preguntar</a>' : "");
+    var a = p.querySelector("a"); if (a) a.onclick = function () { if (X.ev) X.ev("wa"); qpx() };
+    b.parentNode.appendChild(p);
   } });
 }
  
