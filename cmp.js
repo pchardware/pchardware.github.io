@@ -608,13 +608,15 @@ function paint() {
       HROWS.push(hp);
       return hp;
     };
-     
+    
+
     var gm = function (m) {
       if (!m || typeof m != "object" || !m.of) return "";
-      var s = "";
-      for (var i = 1; i <= m.of; i++) s += '<i style="display:inline-block;width:9px;height:' + (6 + i * 2) + 'px;margin-right:3px;border-radius:2px;background:' +
-        (m.m >= i ? "#3b82f6" : m.m >= i - .5 ? "linear-gradient(90deg,#3b82f6 50%,rgba(127,127,127,.22) 50%)" : "rgba(127,127,127,.22)") + '"></i>';
-      return '<span role="img" aria-label="' + String(m.m).replace(".", ",") + " de " + m.of + '" style="display:inline-flex;align-items:flex-end;vertical-align:-1px;margin-right:7px">' + s + "</span>";
+      var n = m.of, w = n * 8, v = +m.m || 0, x = Math.floor(v) * 8 + (v % 1 ? 4.2 : 0), s = "";
+      for (var i = 0; i < n; i++) s += '<path d="M' + (i * 8 + 1.5) + ' 1.5l5 5-5 5"/>';
+      var sv = function (c) { return '<svg viewBox="0 0 ' + w + ' 13" width="' + w + '" height="13" fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:' + w + 'px;height:13px;fill:none;stroke:' + c + ';stroke-width:2.6" aria-hidden="true">' + s + "</svg>" };
+      return '<span role="img" aria-label="' + String(m.m).replace(".", ",") + " de " + n + '" style="position:relative;display:inline-block;vertical-align:-1px;margin-right:7px;width:' + w + 'px;height:13px">' +
+        sv("rgba(127,127,127,.22)") + '<span style="position:absolute;left:0;top:0;bottom:0;overflow:hidden;width:' + x + 'px">' + sv("#3b82f6") + "</span></span>";
     };
     var valHtml = function (c, hp) {
       var ps = hp ? hp.parts(c) : [];
