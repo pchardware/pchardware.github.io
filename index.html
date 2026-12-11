@@ -2465,7 +2465,7 @@ function route(keep){
  var wasList=!$("vList").hidden;
  if(wasList&&(p||cart||arm))listY=window.scrollY;
  $("vList").hidden=!!(p||cart||arm);$("vProd").hidden=!p;$("vCart").hidden=!cart||!!p;$("vBuild").hidden=!arm;$("searchBox").hidden=$("cats").hidden=!!(p||cart);
- waMsg="¡Hola! Me interesa saber más sobre tus productos/servicios. ¿Podrías ayudarme?";
+ waMsg="¡Hola! Me interesa saber más sobre tus artículos. ¿Podrías ayudarme?";
  document.title=M.Title||"Catálogo";
  if(p){if(tView("ficha",p))T(bySlug[p]?"p":"gone",p);product(p);if(!keep)window.scrollTo(0,0);return}
  if(cart){tView("cesta","");cartView();if(!keep)window.scrollTo(0,0);return}
