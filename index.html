@@ -2751,7 +2751,7 @@ function product(slug,x){
   '<div class="psub"><a data-nav href="./?category='+enc(norm(p.Category))+(p.SubCategory?"&subcategory="+enc(norm(p.SubCategory)):"")+'">'+esc(p.SubCategory||p.Category)+"</a>"+
    
   (p.Kk&&norm(p.SubCategory||p.Category||"").indexOf(norm(p.Kk))<0?" · "+esc(p.Kk):"")+"</div>"+pxTag(p,"div")+
-  (x&&!(p.Price>0)?'<div class="price pxn">Sin precio</div>':'<div class="price'+pxRb(p)+'">'+usd(p.Price)+"</div>")+'<div class="specs">'+(p.Features||[]).map(function(f){return"<span>"+esc(f)+"</span>"}).join("")+"</div>"+
+  (x&&!(p.Price>0)?'<div class="price pxn">Sin precio</div>':'<div class="price'+pxRb(p)+'">'+usd(p.Price)+"</div>")+ 
   (x?(x.xst||"")+'<div class="two"><span class="pcmp" id="pCmp"></span></div>'+ptStrip(p)+"</div>"+'<div id="pX"></div>'+"</div></div>":
   '<div class="acts"><span class="qty"><button data-q="-1" aria-label="Menos">−</button><input id="pQty" type="number" min="1" max="'+qMax(slug)+'" value="'+(it?parseInt(it.qty,10)||1:1)+'"><button data-q="1" aria-label="Más">+</button></span>'+
   '<button class="btn" id="pAdd">'+IC.cart+(it?"Actualizar la cesta":"Añadir a la cesta")+"</button>"+
