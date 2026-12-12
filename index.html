@@ -2648,7 +2648,7 @@ function nmH(p){var b=p.Base,l=p.Label||"";return b&&l.indexOf(b)==0&&l.length>b
 function kickTx(p){var s=p.SubCategory||p.Category||"",k=p.Kk||"";return k&&norm(s).indexOf(norm(k))<0?((KICK_SHORT[norm(s)]||s)?(KICK_SHORT[norm(s)]||s)+" · ":"")+k:s}
 function card(p){var on=inCart(p.slug),h=p.xh?esc(p.xh):pUrl(p.slug);
  return'<article class="card'+(p.xh?" xtra":"")+'"><a class="pic" data-nav href="'+h+'"><img loading="lazy" decoding="async" width="400" height="300" alt="" src="'+(p.xh?esc(p.xi||""):thumb(p))+'">'+badges(p)+(TX&&TX.cb&&!COMO?TX.cb(p):"")+(CX?CX.cb(p):"")+"</a>"+stkBtn(p.slug,0,1)+
-  '<div class="info"><span class="kick">'+esc(kickTx(p))+'</span><a class="name" data-nav href="'+h+'">'+nmH(p)+'</a>'+ 
+  '<div class="info"><span class="kick">'+esc(kickTx(p))+'</span><a class="name" data-nav href="'+h+'">'+nmH(p)+'</a><span class="feat">'+esc((p.Features||[]).join(", "))+"</span>"+ 
   pxTag(p)+'<div class="row'+pxRb(p)+'"><span class="price">'+(p.Price>0?usd(p.Price):"")+"</span>"+(p.xh?"":'<button class="add'+(on?" on":"")+'" data-add="'+esc(p.slug)+'" aria-label="Cesta">'+(on?IC.ok:IC.plus)+"</button>")+"</div></div></article>"}
 
 
