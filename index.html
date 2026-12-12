@@ -2976,7 +2976,8 @@ function specPaint(r){var e=$("pSpec"),b=$("pSpecBox");if(!e)return;r=Array.isAr
   var sv=function(c){return'<svg viewBox="0 0 '+w+' 13" width="'+w+'" height="13" fill="none" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:'+w+'px;height:13px;fill:none;stroke:'+c+';stroke-width:2.6" aria-hidden="true">'+s+"</svg>"};
   return'<span role="img" aria-label="'+String(m.m).replace(".",",")+" de "+n+'" style="position:relative;display:inline-block;vertical-align:-1px;margin-right:7px;width:'+w+'px;height:13px">'+sv("rgba(127,127,127,.22)")+'<span style="position:absolute;left:0;top:0;bottom:0;overflow:hidden;width:'+x+'px">'+sv("#3b82f6")+"</span></span>"};
   
- var kv=function(rs,hs,es){return'<dl class="kv kvz">'+rs.map(function(x,i){var e=hs&&hs[i],k=es&&es[i],v=x[2]&&x[2].q?'<b title="Falta este dato" style="color:#d97706;font-weight:700">?</b>':(k?sl(16):"")+gm(x[2])+esc(x[1]),z=i%2?" z":"",c=(k?"kes":"")+z;
+  
+ var kv=function(rs,hs,es){return'<dl class="kv kvz">'+rs.map(function(x,i){var e=hs&&hs[i],k=es&&es[i],v=x[2]&&x[2].q?(x[2].a?'<span style="color:var(--mut)">'+esc(x[1])+'</span><b title="Supuesto, sin confirmar" style="color:#d97706;font-weight:700">?</b>':'<b title="Falta este dato" style="color:#d97706;font-weight:700">?</b>'):(k?sl(16):"")+gm(x[2])+esc(x[1]),z=i%2?" z":"",c=(k?"kes":"")+z;
   if(!e||!(e.h||(e.o&&e.o.length)))return'<dt class="'+z+'">'+esc(x[0])+'</dt><dd class="'+c+'">'+v+"</dd>";
   var n=esc(x[0]).replace(/(\S+)$/,'<span class="kxi">$1'+inf+"</span>"),ps=(e.h?['<p class="kxg">'+esc(e.h)+"</p>"]:[]).concat((e.o||[]).map(function(o){return"<p>"+esc(o[1])+"</p>"})).concat(k?['<p class="kxe">'+sl(16)+"<span>Característica clave</span></p>"]:[]);
   return'<dt class="kx'+z+'" role="button" tabindex="0" aria-expanded="false" title="Qué significa">'+n+'</dt><dd class="'+c+(e.o&&e.o.length?' kxv">'+(k?sl(16):"")+gm(x[2])+"<span>"+esc(x[1])+"</span>":'">'+v)+'</dd><div class="kxp" hidden>'+ps.join("")+"</div>"}).join("")+"</dl>"};
@@ -2989,6 +2990,9 @@ function specPaint(r){var e=$("pSpec"),b=$("pSpecBox");if(!e)return;r=Array.isAr
  if(f0&&!f0.t&&!f0.b&&f0.r.length>tot/2){k=Math.ceil(tot/2);L=[{r:f0.r.slice(0,k),h:f0.h&&f0.h.slice(0,k),es:f0.es.slice(0,k)}];R=[{r:f0.r.slice(k),h:f0.h&&f0.h.slice(k),es:f0.es.slice(k)}].concat(ss.slice(1))}
  else ss.forEach(function(x){(cum<tot/2?L:R).push(x);cum+=x.r.length+1});
  e.innerHTML=[L,R].filter(function(c){return c.length}).map(function(c){return'<div>'+c.map(sec).join("")+"</div>"}).join("");if(b)b.hidden=!ss.length;
+  
+ var nt=b&&b.querySelector(".sxn");if(nt){if(!nt.getAttribute("data-t"))nt.setAttribute("data-t",nt.textContent);
+  nt.innerHTML=(ss.some(function(x){return x.r.some(function(y){return y[2]&&y[2].a})})?'<span style="color:var(--mut)">valor</span><b style="color:#d97706;font-weight:700">?</b> = supuesto, sin confirmar. ':"")+esc(nt.getAttribute("data-t"))}
  var tg=function(ev){var t=ev.target.closest&&ev.target.closest("dt.kx,dd.kxv");if(!t||!e.contains(t))return;if(ev.type=="keydown"&&ev.key!="Enter"&&ev.key!=" ")return;ev.preventDefault();
   var dt=t.tagName=="DT"?t:t.previousElementSibling,o=dt.getAttribute("aria-expanded")!="true";
    
