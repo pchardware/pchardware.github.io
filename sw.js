@@ -40,17 +40,29 @@ function swr(e) {
   return caches.open(C).then(function (c) { return c.match(k); }).then(function (hit) { return hit || net; });
 }
 
+/* Una foto VACÍA (200 con 0 bytes: lo sirve a veces GitHub Pages mientras se despliega) no se guarda nunca, y si ya se
+   guardó se tira y se vuelve a pedir: como «lo guardado manda» y la ?v= no cambia, quedaba rota para siempre
+   (13/dic/2026: 3 de las 10 fotos del DeepCool AG400 salían como imagen rota). */
 function image(req) {
   return caches.open(IMG).then(function (c) {
     return c.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res.ok) {
-          var copy = res.clone();
-          c.delete(key(req.url), { ignoreSearch: true }).then(function () { return c.put(req, copy); }).catch(function () {});
-        }
-        return res;
+      if (!hit) return get(c, req, "default");
+      return hit.clone().blob().then(function (b) {
+        if (b.size > 0) return hit;
+        return c.delete(req).then(function () { return get(c, req, "no-cache"); });
       });
+    });
+  });
+}
+
+function get(c, req, mode) {
+  return fetch(req.url, { cache: mode, credentials: "same-origin" }).then(function (res) {
+    if (!res.ok) return res;
+    return res.clone().blob().then(function (b) {
+      if (b.size === 0) return mode === "default" ? get(c, req, "no-cache") : res;
+      var copy = res.clone();
+      c.delete(key(req.url), { ignoreSearch: true }).then(function () { return c.put(req, copy); }).catch(function () {});
+      return res;
     });
   });
 }
