@@ -130,7 +130,7 @@ st.textContent =
    
   "#xcmpWin .xvb tbody td{text-align:right}#xcmpWin .xvb tbody td .xcbar{margin-left:auto}#xcmpWin .xvb tbody tr.xchr td{text-align:left}" +
   "#xcmpWin .xcno{color:#9ca3af;font-size:13px}" +
-  "#xcmpWin .xcqw{position:relative;display:inline-flex}#xcmpWin .xcqm{display:inline-flex;width:22px;height:22px;border-radius:50%;border:0;background:none;box-shadow:inset 0 0 0 1.5px #c2c8d0;color:#9ca3af;align-items:center;justify-content:center;font:700 12px/1 system-ui,sans-serif;cursor:pointer;padding:0}" +
+  "#xcmpWin .xcsup{color:#9ca3af;margin-right:6px;vertical-align:middle}#xcmpWin .xcqw{position:relative;display:inline-flex}#xcmpWin .xcqm{display:inline-flex;width:22px;height:22px;border-radius:50%;border:0;background:none;box-shadow:inset 0 0 0 1.5px #c2c8d0;color:#9ca3af;align-items:center;justify-content:center;font:700 12px/1 system-ui,sans-serif;cursor:pointer;padding:0}" +
   "#xcmpWin .xcqp{position:absolute;right:0;top:calc(100% + 6px);z-index:6;display:flex;align-items:center;gap:10px;background:#111827;color:#fff;font-size:12.5px;font-weight:400;border-radius:10px;padding:9px 11px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);text-align:left}" +
   "#xcmpWin .xcqp a{color:#93c5fd;font-weight:600;text-decoration:none}" +
   "#xcmpWin .xcpct{color:#9ca3af;font-weight:400;margin-left:2px}" +
@@ -456,7 +456,7 @@ function fromSpec(s, d) {
   var secs = [], rk = {}, help = {}, ess = [], ord = [];
   ((d && d.SpecS) || []).forEach(function (S) {
     var ks = S.k || [];
-    secs.push({ title: S.t || "", note: S.n || "", bars: !!S.b, rows: S.r || [], keys: ks, dflt: S.d || null });
+    secs.push({ title: S.t || "", note: S.n || "", bars: !!S.b, rows: S.r || [], keys: ks, dflt: S.d || null, asm: S.a || null });
     ks.forEach(function (k, i) {
       if (!k) return;
       if (!S.b && ord.indexOf(k) < 0) ord.push(k);
@@ -657,7 +657,11 @@ function paint() {
         if (k0 && !S.bars) cs = cs.map(function (c, i) {
           if (c) return c;
           var d = null; (its[i].r.secs || []).forEach(function (sc) { if (!d && sc.dflt && sc.dflt[k0]) d = sc.dflt[k0] });
-          return d ? { v: d[1], k: k0 } : null;
+          if (d) return { v: d[1], k: k0 };
+          
+
+          (its[i].r.secs || []).forEach(function (sc) { if (!d && sc.asm && sc.asm[k0]) d = sc.asm[k0] });
+          return d ? { v: d[1], k: k0, a: 1 } : null;
         });
          
         var vs = cs.map(function (c) { return c ? String(c.v) + (c.p && typeof c.p == "object" && c.p.of ? "|" + c.p.m : "") : "" });
@@ -668,10 +672,10 @@ function paint() {
           html = cs.map(function (c) { return c ? esc(c.v) + (typeof c.p == "number" ? ' <span class="xcpct">' + c.p.toFixed(1).replace(".", ",") + " %</span>" : "") : "" });
         } else {
           hp = hpOf(t + "|" + R.n, cs, es);
-          sc = cs.map(function (c, i) { return c ? rOf(its[i], c.k) : null });
+          sc = cs.map(function (c, i) { return c && !c.a ? rOf(its[i], c.k) : null });
           html = cs.map(function (c) { return c ? valHtml(c, hp) : "" });
         }
-        var b = best(sc), nums = cs.map(function (c) { var m = c && NUMRE.exec(String(c.v)); return m ? +m[1].replace(/,/g, "") : null });
+        var b = best(sc), nums = cs.map(function (c) { var m = c && !c.a && NUMRE.exec(String(c.v)); return m ? +m[1].replace(/,/g, "") : null });
         var nn = nums.filter(function (x) { return x != null }), mx = Math.max.apply(null, nn.concat([0]));
         var same = vs.every(function (v) { return v === vs[0] });
         var bar = !same && nn.length >= 2 && nn.length == cs.filter(Boolean).length && mx > 0;
@@ -726,7 +730,7 @@ function paint() {
       
 
 
-      if (!c) { QM.push({ n: R.n, l: its[i].p.l }); return '<span class="xcqw"><button type="button" class="xcqm" data-xqm="' + (QM.length - 1) + '" aria-label="Dato por confirmar">?</button></span>' }
+      if (!c || c.a) { QM.push({ n: R.n, l: its[i].p.l, a: c ? 1 : 0 }); return (c ? '<span class="xcsup">' + esc(c.v) + "</span>" : "") + '<span class="xcqw"><button type="button" class="xcqm" data-xqm="' + (QM.length - 1) + '" aria-label="' + (c ? "Supuesto, sin confirmar" : "Dato por confirmar") + '">?</button></span>' }
       var v = '<span class="xcv">' + (R.win[i] ? (R.es ? seal(26) : '<i class="xcck">' + ico("M5 12l5 5L20 7", 11) + "</i>") : "") + "<span>" + R.html[i] + "</span></span>";
       if (R.bar && R.bar[i] != null) v += '<span class="xcbar"><span style="width:' + R.bar[i] + '%"></span></span>';
       return v;
@@ -817,7 +821,7 @@ function paint() {
     var on = b.parentNode.querySelector(".xcqp"); qpx(); if (on) return;
     var q = QM[+b.getAttribute("data-xqm")]; if (!q) return;
     var p = document.createElement("span"); p.className = "xcqp";
-    p.innerHTML = "<span>Dato por confirmar</span>" + (X.wa ? '<a target="_blank" rel="noopener" href="' + esc(X.wa("Hola, ¿me confirman «" + q.n + "» de " + q.l + "?")) + '">Preguntar</a>' : "");
+    p.innerHTML = "<span>" + (q.a ? "Supuesto, sin confirmar" : "Dato por confirmar") + "</span>" + (X.wa ? '<a target="_blank" rel="noopener" href="' + esc(X.wa("Hola, ¿me confirman «" + q.n + "» de " + q.l + "?")) + '">Preguntar</a>' : "");
     var a = p.querySelector("a"); if (a) a.onclick = function () { if (X.ev) X.ev("wa"); qpx() };
     b.parentNode.appendChild(p);
   } });
