@@ -601,7 +601,7 @@ function paint() {
       var ks = [], o = {}, h = "";
       cs.forEach(function (c) { if (c && c.k && ks.indexOf(c.k) < 0) ks.push(c.k) });
       ks.forEach(function (k) { var e = HM[k]; if (e && e.h && !h) h = e.h });
-      var parts = function (c) { var e = c && HM[c.k]; if (!e) return []; var v = String(c.v); return e.o[v] ? [v] : v.split(/,\s*/).filter(function (p) { return e.o[p] }) };
+      var parts = function (c) { var e = c && HM[c.k]; if (!e) return []; var v = String(c.v); if (!e.o[v] && c.p && c.p.of) v = v.replace(/[+−]$/, "");   return e.o[v] ? [v] : v.split(/,\s*/).filter(function (p) { return e.o[p] }) };
       cs.forEach(function (c) { parts(c).forEach(function (p) { if (!o[p]) o[p] = HM[c.k].o[p] }) });
       if (!h && !es && !Object.keys(o).length) return null;
       var hp = { id: HROWS.length, key: key, open: !!HOPEN[key], h: h, o: o, parts: parts, cs: cs, es: !!es };
