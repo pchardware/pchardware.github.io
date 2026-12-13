@@ -3992,6 +3992,8 @@ if("serviceWorker" in navigator&&location.protocol!="file:"){
  navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.t!="upd")return;
   if(/\/data\/(manifest|products-index)\.json$/.test(d.url))upd.data=1;
   else if(/\/data\/builder\.json$/.test(d.url)){if(BL){BT=0;bLoad()}}
+   
+  else if(/\/data\/filters\.json$/.test(d.url)){if(FD||FDb){FD=null;FDb=0;fltLoad()}}
   else if(/\/data\/products\/[^\/]+\.json$/.test(d.url)){if(gal&&!gal.cz&&$("pSpecBox")&&d.url==new URL("data/products/"+enc(gal.slug)+".json",ROOT).href)pDetail(gal.slug,1);
     
    if(window.__xcmpUpd)try{__xcmpUpd(decodeURIComponent(d.url.replace(/^.*\/data\/products\/|\.json$/g,"")))}catch(x){}}
