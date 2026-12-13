@@ -659,7 +659,8 @@ function paint() {
           var d = null; (its[i].r.secs || []).forEach(function (sc) { if (!d && sc.dflt && sc.dflt[k0]) d = sc.dflt[k0] });
           return d ? { v: d[1], k: k0 } : null;
         });
-        var vs = cs.map(function (c) { return c ? String(c.v) : "" });
+         
+        var vs = cs.map(function (c) { return c ? String(c.v) + (c.p && typeof c.p == "object" && c.p.of ? "|" + c.p.m : "") : "" });
         var hp = null, sc, html;
         var es = cs.some(function (c) { return c && c.k && (RES.ess || []).indexOf(c.k) >= 0 });
         if (S.bars) {
