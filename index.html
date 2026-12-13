@@ -2536,9 +2536,23 @@ function fH(cs){var t=0,h=0;cs.forEach(function(c){t+=c});cs.forEach(function(c)
 
 
 
+
+
+
+function fltBm(bw){var m={},bs={},ok=Object.keys(bw).every(function(k){var x=Object.keys(bw[k]);if(x.length!=1||!x[0])return false;m[k]=x[0];bs[x[0]]=1;return true});
+ return ok&&Object.keys(bs).length>=2?m:null}
+var FBG={};
+function fltBg(name){if(FBG[name])return FBG[name];var G={};
+ Object.keys(FD||{}).forEach(function(c){Object.keys(FD[c]||{}).forEach(function(s){var g=FD[c][s],i=(g.f||[]).findIndex(function(x){return x[0]===name});if(i<0)return;var bw={};
+  Object.keys(g.r||{}).forEach(function(sl){var it=bySlug[sl],v=g.r[sl][i];if(!it||v==null||v==="")return;v=String(v);var w=String(it.Label||"").split(/\s+/)[0];
+   (/,\s/.test(v)&&v.split(/,\s*/).every(function(p){return p.length<=14})?v.split(/,\s*/):[v]).forEach(function(p){(bw["v"+p]=bw["v"+p]||{})[w]=1})});
+  var m=fltBm(bw);if(m)Object.keys(m).forEach(function(k){G[k]=G[k]===undefined||G[k]===m[k]?m[k]:null})})});
+ return FBG[name]=G}
 function fltBt(f){if(/^[bgt]/.test((f.opts[0]||{}).key||""))return;var bw={};f.of.forEach(function(ks,s){var w=String((bySlug[s]||{}).Label||"").split(/\s+/)[0];ks.forEach(function(k){(bw[k]=bw[k]||{})[w]=1})});
- var b1=function(o){var x=Object.keys(bw[o.key]||{});return x.length==1&&x[0]?x[0]:null},bs={};
- if(f.opts.every(function(o){var b=b1(o);if(b)bs[b]=1;return b&&o.label.split(/\s+/)[0].toLowerCase()!==b.toLowerCase()})&&Object.keys(bs).length>=2){
+ var b1=function(o){var x=Object.keys(bw[o.key]||{});return x.length==1&&x[0]?x[0]:null},bs={},
+  ok=function(){bs={};return f.opts.every(function(o){var b=b1(o);if(b)bs[b]=1;return b&&o.label.split(/\s+/)[0].toLowerCase()!==b.toLowerCase()})&&Object.keys(bs).length>=2};
+ if(!ok()){var G=fltBg(f.name);b1=function(o){return G[o.key]||null};if(!ok())return}
+ {
    
   f.k0=f.grouped?new Set(f.opts.map(function(o){return o.grp})).size:f.opts.length;f.opts.forEach(function(o){o.grp=b1(o)});f.grouped=f.bt=1;
   f.opts.sort(function(a,b){return a.grp.localeCompare(b.grp,"es")||a.label.localeCompare(b.label,"es",{numeric:true})})}}
