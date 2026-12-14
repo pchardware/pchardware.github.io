@@ -2672,7 +2672,8 @@ function fltPaint(pool){var tl=document.querySelector("#vList>.tools");if(!FX||!
  $("fltT").hidden=!h;$("fltT").innerHTML=h+(fltN()>1?'<button type="button" class="fltc" data-flc>Quitar todo</button>':"");if(FO)FO.paint()}
 
 
-function fltOne(f){return!!f&&!f.tog&&(f.uso||"").indexOf("c")>=0&&!/^b\d/.test(f.opts[0]&&f.opts[0].key)}    
+
+function fltOne(f){return!!f&&!f.tog}
 function fltSet(name,keys,on){var f0=FX&&FX.fields.filter(function(x){return x.name===name})[0],a=fltOne(f0)&&on?[]:(FS[name]||[]).filter(function(k){return keys.indexOf(k)<0});if(on)a=a.concat(fltOne(f0)?keys.slice(0,1):keys);if(a.length)FS[name]=a;else delete FS[name];go(qs(),true)}
  
 var FO=null;
