@@ -2548,7 +2548,7 @@ function fltBg(name){if(FBG[name])return FBG[name];var G={};
    (/,\s/.test(v)&&v.split(/,\s*/).every(function(p){return p.length<=14})?v.split(/,\s*/):[v]).forEach(function(p){(bw["v"+p]=bw["v"+p]||{})[w]=1})});
   var m=fltBm(bw);if(m)Object.keys(m).forEach(function(k){G[k]=G[k]===undefined||G[k]===m[k]?m[k]:null})})});
  return FBG[name]=G}
-function fltBt(f){if(/^[bgt]/.test((f.opts[0]||{}).key||""))return;var bw={};f.of.forEach(function(ks,s){var w=String((bySlug[s]||{}).Label||"").split(/\s+/)[0];ks.forEach(function(k){(bw[k]=bw[k]||{})[w]=1})});
+function fltBt(f){if(/^[bgt]/.test((f.opts[0]||{}).key||""))return;var bw={};f.of.forEach(function(ks,s){var w=String((fltP(s)||{}).Label||"").split(/\s+/)[0];ks.forEach(function(k){(bw[k]=bw[k]||{})[w]=1})});
  var b1=function(o){var x=Object.keys(bw[o.key]||{});return x.length==1&&x[0]?x[0]:null},bs={},
   ok=function(){bs={};return f.opts.every(function(o){var b=b1(o);if(b)bs[b]=1;return b&&o.label.split(/\s+/)[0].toLowerCase()!==b.toLowerCase()})&&Object.keys(bs).length>=2};
  if(!ok()){var G=fltBg(f.name);b1=function(o){return G[o.key]||null};if(!ok())return}
@@ -2563,7 +2563,7 @@ function fltBt(f){if(/^[bgt]/.test((f.opts[0]||{}).key||""))return;var bw={};f.o
 
 function fYes(v){return!/^(no|ninguna?|0|sin\b.*)$/i.test(String(v).trim())}
 function fltCur(g){
- var its=Object.keys(g.r).filter(function(s){return bySlug[s]}),out=[],srt=[];
+ var its=Object.keys(g.r).filter(function(s){return fltP(s)}),out=[],srt=[];
  g.f.forEach(function(x,i){var c=x[2];if(!c||!c.at)return;var k=x[0],rows=[];
   its.forEach(function(s){var v=g.r[s][i];if(v!=null&&v!=="")rows.push([s,String(v)])});if(!rows.length)return;
   if(c.at=="s"){var m={};rows.forEach(function(r){var n=fNum(r[1]);if(n)m[r[0]]=n.n});if(Object.keys(m).length>1)srt.push({name:k,label:c.lb||k,o:+c.o||99,v:m});return}
@@ -2591,7 +2591,7 @@ function fltCur(g){
  return{fields:out,np:Math.min(3,out.filter(function(f){return f.at=="m"}).length),sorts:srt,cur:1}}
 function fltBuild(g){
  if(g.f.some(function(x){return x[2]&&x[2].at}))return fltCur(g);
- var its=Object.keys(g.r).filter(function(s){return bySlug[s]}),n=its.length,raw={},order=[],uso={};
+ var its=Object.keys(g.r).filter(function(s){return fltP(s)}),n=its.length,raw={},order=[],uso={};
  g.f.forEach(function(x,i){uso[x[0]]=x[1]||""});
  its.forEach(function(s){g.r[s].forEach(function(v,i){if(v==null||v==="")return;var k=g.f[i][0];if(!raw[k]){raw[k]=[];order.push(k)}raw[k].push([s,String(v)])})});
  var out=[];if(n<4)return{fields:[],np:0};
@@ -2638,8 +2638,20 @@ function fltBuild(g){
   if(red&&(c.uso.indexOf("c")>=0&&red.uso.indexOf("c")<0||says(c,red)&&better(c,red))){picked[picked.indexOf(red)]=c;return}if(!red)picked.push(c)});
  picked.sort(function(a,b){return(a.uso?0:1)-(b.uso?0:1)||b.score-a.score});
  return{fields:picked,np:Math.max(1,Math.min(3,picked.filter(function(f){return f.uso}).length))}}
+
+
+var FXP={};
+function fltP(s){return bySlug[s]||FXP[s]}
+function fltG(c,s,pool){var g=FD[c]&&FD[c][s],xs=pool.filter(function(p){return p.Fl&&p.Fl.length&&!bySlug[p.slug]});if(!xs.length)return g;
+ var f=g?g.f.map(function(x){return x.slice()}):[],r={},w={};if(g){Object.keys(g.r).forEach(function(k){r[k]=g.r[k].slice()});Object.keys(g.w||{}).forEach(function(k){w[k]=g.w[k]})}
+ xs.forEach(function(p){var row={},bw={};FXP[p.slug]=p;
+  p.Fl.forEach(function(x){var i=f.findIndex(function(y){return y[0]===x[0]});if(i<0){i=f.length;f.push([x[0],x[1]||""].concat(x[2]?[x[2]]:[]))}
+   else if(x[2]&&f[i].length<3)f[i].push(x[2]);row[i]=x[3];if(x[4])bw[i]=x[4]});
+  r[p.slug]=row;if(Object.keys(bw).length)w[p.slug]=bw});
+ Object.keys(r).forEach(function(k){var v=r[k],a=[];for(var i=0;i<f.length;i++)a.push(Array.isArray(v)?(i<v.length?v[i]:null):(v[i]==null?null:v[i]));r[k]=a});
+ return{f:f,r:r,w:w}}
 function fltFor(pool){if(!M.Filt||!F.subcategory||!pool.length)return null;if(!FD){fltLoad();return null}
- var c=pool[0].Category,s=pool[0].SubCategory,g=FD[c]&&FD[c][s];if(!g)return null;var k=c+"|"+s;return FC[k]||(FC[k]=fltBuild(g))}
+ var c=pool[0].Category,s=pool[0].SubCategory,g=fltG(c,s,pool);if(!g)return null;var k=c+"|"+s+"|"+(g===(FD[c]&&FD[c][s])?0:1);return FC[k]||(FC[k]=fltBuild(g))}
 function fltN(){var n=0;for(var k in FS)n+=FS[k].length;return n}
 function fltOk(X,slug,skip){for(var k in FS){if(k===skip||!FS[k].length)continue;var f=X.fields.filter(function(x){return x.name===k})[0];if(!f)continue;var s=f.of.get(slug);if(!s||!FS[k].some(function(o){return s.has(o)}))return false}return true}
 function fltAv(f,pool){var ok=new Set();pool.forEach(function(p){if(!fltOk(FX,p.slug,f.name))return;var s=f.of.get(p.slug);if(s)s.forEach(function(k){ok.add(k)})});return ok}
@@ -2715,7 +2727,7 @@ function chip(label,on,attr,val){return'<button class="chip'+(on?" on":"")+'" da
 
 
 var XA0=null,XA=[];
-function xAll(){if(COMO||!TX||!TX.xp)return[];var a=TX.xp(F)||[];if(a!==XA0){XA0=a;XA=a.filter(function(p){p.slug=p.slug||toSlug(p.Label);return!bySlug[p.slug]}).map(function(p){
+function xAll(){if(COMO||!TX||!TX.xp)return[];var a=TX.xp(F)||[];if(a!==XA0){XA0=a;FC={};FXP={};XA=a.filter(function(p){p.slug=p.slug||toSlug(p.Label);return!bySlug[p.slug]}).map(function(p){
   p.u=Date.parse(p.Update)||0;p.d=Date.parse(p.Date)||p.u;p.w=words(p).map(function(w){return w.toLowerCase()});p.f=p.w.map(norm);
   p.t=[norm(p.Category),norm(p.SubCategory)].concat(qSyn(p.Category,p.SubCategory),p.f,qK(p),[norm(p.Label)]).join(" ");return p})}return XA}
 
