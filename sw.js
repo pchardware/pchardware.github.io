@@ -12,7 +12,10 @@ function key(url) { var u = new URL(url); u.search = ""; u.hash = ""; return u.h
 function revalidate(k) {
   return caches.open(C).then(function (c) {
     return c.match(k).then(function (old) {
-      return fetch(k, { cache: "no-cache" }).then(function (res) {
+      /* Con algo guardado se pregunta «¿cambio?» con SU huella (304 = no: nada que bajar). La cache del navegador puede no tener
+         esta direccion (se entro por "./?p=...") y entonces la pagina entera se bajaba otra vez por detras. */
+      var tag = old && old.headers.get("ETag");
+      return fetch(k, tag ? { headers: { "If-None-Match": tag } } : { cache: "no-cache" }).then(function (res) {
         if (!res.ok || res.redirected) return res;
         /* Se compara el CONTENIDO, no la huella (ETag): GitHub Pages cambia la huella de TODOS los archivos en cada
            publicación aunque no cambien (29/nov/2026: cada publicación recargaba también los datos sin motivo). */
@@ -89,7 +92,10 @@ self.addEventListener("message", function (e) {
       var k = key(u);
       return c.match(k).then(function (hit) {
         if (hit) return;
-        return fetch(k).then(function (res) { if (res.ok && !res.redirected) return c.put(k, res); });
+        /* Lo que la pagina acaba de bajar se toma de la cache del navegador, sin pedirlo otra vez; la PAGINA, con la direccion
+           con la que se entro (d.page: "./?p=..." es otra entrada de esa cache y se bajaban sus 116 KB por segunda vez). */
+        var src = d.page && key(d.page) === k ? d.page : k;
+        return fetch(src, { cache: "force-cache" }).then(function (res) { if (res.ok && !res.redirected) return c.put(k, res); });
       });
     }));
   }).then(function () {
