@@ -76,6 +76,7 @@ self.addEventListener("fetch", function (e) {
   var u = new URL(r.url);
   if (u.origin !== location.origin || u.href.indexOf(self.registration.scope) !== 0) return;
   if (/\/sw\.js$/.test(u.pathname)) return;
+  if (/\/data\/cambios\.json$/.test(u.pathname)) return;   // la lista de cambios (T-238) va SIEMPRE a la red: lo guardado la haría llegar tarde
   if (/\.(webp|png|jpe?g|gif|ico)$/i.test(u.pathname)) e.respondWith(image(r));
   else e.respondWith(swr(e));
 });
