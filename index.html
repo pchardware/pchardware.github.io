@@ -2810,9 +2810,11 @@ function fltSb(o){return o.sub?'<small class="fsb">'+esc(o.sub)+"</small>":""}
 function fltOpen(name,btn){if(FO)FO.close();var wide=matchMedia("(min-width: 600px) and (pointer: fine)").matches,ov=document.createElement("div");ov.className="nsov"+(wide?" w":"");
  var fs=name=="*"?FX.fields.slice(fltNP()):FX.fields.filter(function(f){return f.name===name}),t=name=="*"?"Más filtros":fs[0]&&fs[0].label;if(!fs.length)return;
  function body(){var h="";fs.forEach(function(f,i){var a=FS[f.name]||[],av=fltAv(f,FX.pool),last=null;if(name=="*")h+=f.tog?(i?'<div class="nssep"></div>':""):'<div class="gh">'+esc(f.label)+"</div>";
-   f.opts.forEach(function(o){if(f.bt){if(last!==null&&o.grp!==last)h+='<div class="nssep"></div>';last=o.grp;var on=a.indexOf(o.key)>=0,off=!on&&!av.has(o.key);
-     h+='<button type="button" class="'+(on?"on":"")+'" data-fo="'+esc(f.name)+'" data-fk="'+esc(o.key)+'"'+(off?" disabled":"")+' aria-pressed="'+on+'"><span>'+esc(o.label)+fltSb(o)+"</span>"+(on?FCHK:'<i class="ftg">'+esc(o.grp)+"</i>")+"</button>";return}
-    if(f.grouped&&o.grp!==last&&fltOne(f)){last=o.grp;h+='<div class="gh">'+esc(o.grp)+"</div>"}
+   
+
+   var bt=f.bt||f.grouped&&fltOne(f);
+   f.opts.forEach(function(o){if(bt){if(last!==null&&o.grp!==last)h+='<div class="nssep"></div>';last=o.grp;var on=a.indexOf(o.key)>=0,off=!on&&!av.has(o.key),lb=f.bt?o.label:o.label.slice(o.grp.length).trim()||o.label;
+     h+='<button type="button" class="'+(on?"on":"")+'" data-fo="'+esc(f.name)+'" data-fk="'+esc(o.key)+'"'+(off?" disabled":"")+' aria-pressed="'+on+'"><span>'+esc(lb)+fltSb(o)+"</span>"+(on?FCHK:'<i class="ftg">'+esc(o.grp)+"</i>")+"</button>";return}
     if(f.grouped&&o.grp!==last){last=o.grp;var ks=f.opts.filter(function(x){return x.grp===o.grp}),all=ks.every(function(x){return a.indexOf(x.key)>=0}),none=ks.every(function(x){return a.indexOf(x.key)<0&&!av.has(x.key)});
      h+='<button type="button" class="fgr'+(all?" on":"")+'" data-fo="'+esc(f.name)+'" data-fg="'+esc(o.grp)+'"'+(none?" disabled":"")+"><span>"+esc(o.grp)+"</span>"+(all?FCHK:"")+"</button>"}
     var on=a.indexOf(o.key)>=0,off=!on&&!av.has(o.key),lb=f.grouped?o.label.slice(o.grp.length).trim()||o.label:o.label;
