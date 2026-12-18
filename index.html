@@ -2654,11 +2654,21 @@ function fYes(v){return!/^(no|ninguna?|0|sin\b.*)$/i.test(String(v).trim())}
 
 
 
-function fltSub(f,sub){var m={};
- Object.keys(FD||{}).forEach(function(c){Object.keys(FD[c]||{}).forEach(function(s){var g=FD[c][s],fs=g.f||[],
+
+
+
+
+function fltShort(ws){if(ws.length<2)return ws.join("");var t=ws.map(function(w){return w.split(/\s+/)}),n=Math.min.apply(null,t.map(function(x){return x.length})),a=0,z=0;
+ while(a<n-1&&t.every(function(x){return x[a]===t[0][a]}))a++;
+ while(z<n-1-a&&t.every(function(x){return x[x.length-1-z]===t[0][t[0].length-1-z]}))z++;
+ if(!a&&!z)return ws.join(" · ");
+ return(a?t[0].slice(0,a).join(" ")+" ":"")+t.map(function(x){return x.slice(a,x.length-z).join(" ")}).join(" · ")+(z?" "+t[0].slice(t[0].length-z).join(" "):"")}
+function fltSub(f,sub,sv){var m={};
+ if(sv)Object.keys(sv).forEach(function(v){(sv[v]||[]).forEach(function(w){(m["v"+v]=m["v"+v]||{})[w]=1})});
+ else Object.keys(FD||{}).forEach(function(c){Object.keys(FD[c]||{}).forEach(function(s){var g=FD[c][s],fs=g.f||[],
   i=fs.findIndex(function(x){return x[0]===f.name}),j=fs.findIndex(function(x){return x[0]===sub});if(i<0||j<0)return;
   Object.keys(g.r||{}).forEach(function(sl){var r=g.r[sl],v=r[i],w=r[j];if(v==null||v===""||w==null||w==="")return;(m["v"+v]=m["v"+v]||{})[w]=1})})});
- f.opts.forEach(function(o){var ws=Object.keys(m[o.key]||{});if(ws.length)o.sub=ws.sort(function(a,b){return a.localeCompare(b,"es",{numeric:true})}).join(" · ")})}
+ f.opts.forEach(function(o){var ws=Object.keys(m[o.key]||{});if(ws.length)o.sub=fltShort(ws.sort(function(a,b){return a.localeCompare(b,"es",{numeric:true})}))})}
 function fltCur(g){
  var its=Object.keys(g.r).filter(function(s){return fltP(s)}),out=[],srt=[];
  g.f.forEach(function(x,i){var c=x[2];if(!c||!c.at)return;var k=x[0],rows=[];
@@ -2683,7 +2693,7 @@ function fltCur(g){
    vs.forEach(function(p){var j=bj(p[1]);add(p[0],lbl(j),"b"+j)});f.opts.sort(function(a,b){return +a.key.slice(1)-+b.key.slice(1)})}
   else{rows.forEach(function(r){var ps=/,\s/.test(r[1])&&r[1].split(/,\s*/).every(function(p){return p.length<=14})?r[1].split(/,\s*/):[r[1]];ps.forEach(function(p){add(r[0],p,"v"+p)})});
    f.opts.sort(function(a,b){var x=fNum(a.label),y=fNum(b.label);if(x&&y&&x.u===y.u)return x.n-y.n;return a.label.localeCompare(b.label,"es",{numeric:true})});if(f.uso.indexOf("c")>=0)fltBt(f)}
-  if(f.opts.length<2)return;if(c.sub&&by=="v")fltSub(f,c.sub);out.push(f)});
+  if(f.opts.length<2)return;if(c.sub&&by=="v")fltSub(f,c.sub,c.subv);out.push(f)});
  out.sort(function(a,b){return(a.at=="m"?0:1)-(b.at=="m"?0:1)||a.o-b.o});srt.sort(function(a,b){return a.o-b.o});
  return{fields:out,np:Math.min(3,out.filter(function(f){return f.at=="m"}).length),sorts:srt,cur:1}}
 function fltBuild(g){
