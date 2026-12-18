@@ -1872,7 +1872,10 @@ function etSheet(ad){var ov=document.createElement("div"),LH=null,LX=null,tch=fa
    if(c.hasAttribute("data-x")){s.x=c.getAttribute("data-x")=="1"?{k:s.k=="a"?"b":"a",a:null,b:null}:null;etSave(s);draw();if(s.x&&!adAlt())adSheet(1,draw);return}
    var k2=c.getAttribute("data-k2");if(s.x&&k2!=s.x.k){s.x={k:k2,a:null,b:null};etSave(s);draw()}return}
   var b=ev.target.closest&&ev.target.closest("[data-k]");
-  if(b){var s=etSel(),k=b.getAttribute("data-k");if(k!=s.k){tch=true;s.k=k;if(k&&!s.d&&etLate())s.d=1;s.a=k=="a"?960:k=="e"?720:null;s.b=k=="b"?720:k=="e"?840:null;etSave(s);draw()}return}
+  if(b){var s=etSel(),k=b.getAttribute("data-k");if(k!=s.k){tch=true;s.k=k;if(k&&!s.d&&etLate())s.d=1;
+    
+   var f=s.d?0:Math.max(LH!=null?LH:0,Math.ceil((etNow()+1)/15)*15+15),ea=Math.min(1185,Math.max(720,f));
+   s.a=k=="a"?Math.max(960,Math.min(1185,f)):k=="e"?ea:null;s.b=k=="b"?Math.min(1200,Math.max(720,f)):k=="e"?Math.min(1200,Math.max(840,ea+60)):null;etSave(s);draw()}return}
   if(ev.target.closest&&ev.target.closest(".etok"))close(true);else if(ev.target.closest&&ev.target.closest(".adcl"))close();
   else if(ev.target===ov){if(dirty())nag();else close()}};
  document.addEventListener("keydown",key,true);draw();document.body.appendChild(ov);document.body.classList.add("adon")}
