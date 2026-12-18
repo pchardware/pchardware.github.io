@@ -840,8 +840,12 @@ function difOnly() { return getPref("dif") == "1" }
 
 
 
-window.__xcmpUpd = function (s) {
-  if (!document.getElementById("xcmpBg") || sel().indexOf(s) < 0 || BUSY) return;
+
+
+
+window.__xcmpUpd = function (s, n) {
+  if (!document.getElementById("xcmpBg") || sel().indexOf(s) < 0) return;
+  if (BUSY) { if ((n || 0) < 25) setTimeout(function () { window.__xcmpUpd(s, (n || 0) + 1) }, 400); return }
   ask().then(function () {
     var b = document.querySelector("#xcmpWin .xcbd"), y = b ? b.scrollTop : 0;
     paint();
