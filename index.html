@@ -902,7 +902,7 @@ button.sv{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .nsls .hd{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 6px}.nsov.w .nsls .hd{display:none}
 .nsls .tt{font-size:15px;font-weight:700;padding:4px 16px 6px}.nsls .gh{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;padding:14px 16px 4px}.nsls button+.gh{border-top:1px solid var(--line);margin-top:6px}.nsls .nssep{border-top:1px solid var(--line);margin:6px 0}.nsov.w .nsls .nssep{margin:4px 0}
 .nsls button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 16px;border:0;background:none;text-align:left;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.nsls button>span{flex:1;min-width:0}.nsls button small{margin-left:8px;font-size:12.5px;font-weight:400;color:var(--mut);opacity:.8}.nsls button.on{background:var(--soft);font-weight:600}.nsls button:disabled{opacity:.4;cursor:default}
+.nsls button>span{flex:1;min-width:0}.nsls button small{margin-left:8px;font-size:12.5px;font-weight:400;color:var(--mut);opacity:.8}.nsls button small.fsb{display:block;margin:1px 0 0;line-height:1.3;white-space:normal;opacity:1}.nsls button:has(.fsb),.nsov.w .nsls button:has(.fsb){padding-top:7px;padding-bottom:7px}.nsls button.on{background:var(--soft);font-weight:600}.nsls button:disabled{opacity:.4;cursor:default}
 .nsls button svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nsic{display:inline-flex;flex:none;color:var(--mut)}.nsel>span .nsic{vertical-align:-3px;margin-right:8px}.nsls button .nsic{margin-right:10px;vertical-align:-3px}
 .nsls [hidden]{display:none!important}.nsq{position:sticky;top:-8px;z-index:1;background:var(--card);padding:4px 12px 8px}.nsov.w .nsq{top:-4px;padding:6px 8px}
@@ -2650,6 +2650,15 @@ function fltBt(f){if(/^[bgt]/.test((f.opts[0]||{}).key||""))return;var bw={};f.o
 
 
 function fYes(v){return!/^(no|ninguna?|0|sin\b.*)$/i.test(String(v).trim())}
+
+
+
+
+function fltSub(f,sub){var m={};
+ Object.keys(FD||{}).forEach(function(c){Object.keys(FD[c]||{}).forEach(function(s){var g=FD[c][s],fs=g.f||[],
+  i=fs.findIndex(function(x){return x[0]===f.name}),j=fs.findIndex(function(x){return x[0]===sub});if(i<0||j<0)return;
+  Object.keys(g.r||{}).forEach(function(sl){var r=g.r[sl],v=r[i],w=r[j];if(v==null||v===""||w==null||w==="")return;(m["v"+v]=m["v"+v]||{})[w]=1})})});
+ f.opts.forEach(function(o){var ws=Object.keys(m[o.key]||{});if(ws.length)o.sub=ws.sort(function(a,b){return a.localeCompare(b,"es",{numeric:true})}).join(" · ")})}
 function fltCur(g){
  var its=Object.keys(g.r).filter(function(s){return fltP(s)}),out=[],srt=[];
  g.f.forEach(function(x,i){var c=x[2];if(!c||!c.at)return;var k=x[0],rows=[];
@@ -2674,7 +2683,7 @@ function fltCur(g){
    vs.forEach(function(p){var j=bj(p[1]);add(p[0],lbl(j),"b"+j)});f.opts.sort(function(a,b){return +a.key.slice(1)-+b.key.slice(1)})}
   else{rows.forEach(function(r){var ps=/,\s/.test(r[1])&&r[1].split(/,\s*/).every(function(p){return p.length<=14})?r[1].split(/,\s*/):[r[1]];ps.forEach(function(p){add(r[0],p,"v"+p)})});
    f.opts.sort(function(a,b){var x=fNum(a.label),y=fNum(b.label);if(x&&y&&x.u===y.u)return x.n-y.n;return a.label.localeCompare(b.label,"es",{numeric:true})});if(f.uso.indexOf("c")>=0)fltBt(f)}
-  if(f.opts.length<2)return;out.push(f)});
+  if(f.opts.length<2)return;if(c.sub&&by=="v")fltSub(f,c.sub);out.push(f)});
  out.sort(function(a,b){return(a.at=="m"?0:1)-(b.at=="m"?0:1)||a.o-b.o});srt.sort(function(a,b){return a.o-b.o});
  return{fields:out,np:Math.min(3,out.filter(function(f){return f.at=="m"}).length),sorts:srt,cur:1}}
 function fltBuild(g){
@@ -2777,16 +2786,17 @@ function fltOne(f){return!!f&&!f.tog}
 function fltSet(name,keys,on){var f0=FX&&FX.fields.filter(function(x){return x.name===name})[0],a=fltOne(f0)&&on?[]:(FS[name]||[]).filter(function(k){return keys.indexOf(k)<0});if(on)a=a.concat(fltOne(f0)?keys.slice(0,1):keys);if(a.length)FS[name]=a;else delete FS[name];go(qs(),true)}
  
 var FO=null;
+function fltSb(o){return o.sub?'<small class="fsb">'+esc(o.sub)+"</small>":""}
 function fltOpen(name,btn){if(FO)FO.close();var wide=matchMedia("(min-width: 600px) and (pointer: fine)").matches,ov=document.createElement("div");ov.className="nsov"+(wide?" w":"");
  var fs=name=="*"?FX.fields.slice(fltNP()):FX.fields.filter(function(f){return f.name===name}),t=name=="*"?"Más filtros":fs[0]&&fs[0].label;if(!fs.length)return;
  function body(){var h="";fs.forEach(function(f,i){var a=FS[f.name]||[],av=fltAv(f,FX.pool),last=null;if(name=="*")h+=f.tog?(i?'<div class="nssep"></div>':""):'<div class="gh">'+esc(f.label)+"</div>";
    f.opts.forEach(function(o){if(f.bt){if(last!==null&&o.grp!==last)h+='<div class="nssep"></div>';last=o.grp;var on=a.indexOf(o.key)>=0,off=!on&&!av.has(o.key);
-     h+='<button type="button" class="'+(on?"on":"")+'" data-fo="'+esc(f.name)+'" data-fk="'+esc(o.key)+'"'+(off?" disabled":"")+' aria-pressed="'+on+'"><span>'+esc(o.label)+"</span>"+(on?FCHK:'<i class="ftg">'+esc(o.grp)+"</i>")+"</button>";return}
+     h+='<button type="button" class="'+(on?"on":"")+'" data-fo="'+esc(f.name)+'" data-fk="'+esc(o.key)+'"'+(off?" disabled":"")+' aria-pressed="'+on+'"><span>'+esc(o.label)+fltSb(o)+"</span>"+(on?FCHK:'<i class="ftg">'+esc(o.grp)+"</i>")+"</button>";return}
     if(f.grouped&&o.grp!==last&&fltOne(f)){last=o.grp;h+='<div class="gh">'+esc(o.grp)+"</div>"}
     if(f.grouped&&o.grp!==last){last=o.grp;var ks=f.opts.filter(function(x){return x.grp===o.grp}),all=ks.every(function(x){return a.indexOf(x.key)>=0}),none=ks.every(function(x){return a.indexOf(x.key)<0&&!av.has(x.key)});
      h+='<button type="button" class="fgr'+(all?" on":"")+'" data-fo="'+esc(f.name)+'" data-fg="'+esc(o.grp)+'"'+(none?" disabled":"")+"><span>"+esc(o.grp)+"</span>"+(all?FCHK:"")+"</button>"}
     var on=a.indexOf(o.key)>=0,off=!on&&!av.has(o.key),lb=f.grouped?o.label.slice(o.grp.length).trim()||o.label:o.label;
-    h+='<button type="button" class="'+(f.grouped?"fsub":"")+(on?" on":"")+'" data-fo="'+esc(f.name)+'" data-fk="'+esc(o.key)+'"'+(off?" disabled":"")+' aria-pressed="'+on+'"><span>'+esc(lb)+"</span>"+(on?FCHK:"")+"</button>"})});
+    h+='<button type="button" class="'+(f.grouped?"fsub":"")+(on?" on":"")+'" data-fo="'+esc(f.name)+'" data-fk="'+esc(o.key)+'"'+(off?" disabled":"")+' aria-pressed="'+on+'"><span>'+esc(lb)+fltSb(o)+"</span>"+(on?FCHK:"")+"</button>"})});
   return'<div class="hd"></div>'+(t?'<div class="tt">'+esc(t)+"</div>":"")+h+(wide?"":'<div class="fok"><button type="button" class="btn" data-fd>Listo</button></div>')}
  ov.innerHTML='<div class="nsls" role="listbox" aria-multiselectable="'+!fs.every(fltOne)+'"></div>';var L=ov.firstChild;L.innerHTML=body();
  var close=function(){ov.remove();FO=null;document.removeEventListener("keydown",key,true);removeEventListener("resize",close)},key=function(e){if(e.key=="Escape"){e.stopPropagation();close()}};
