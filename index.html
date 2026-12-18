@@ -3937,7 +3937,9 @@ var BI={
  spark:'<path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'};
 function bIcon(){return'<svg viewBox="0 0 24 24">'+(BI[(M.Builders||{}).icon]||BI.kit)+"</svg>"}
 function bPromo(t,big){return'<a class="bpromo'+(big?" big":"")+'" data-nav href="./?armar=">'+bIcon()+"<span><b>"+esc(t||bSec().t)+"</b><span>"+esc(bSec().i)+"</span></span>"+IC.r+"</a>"}
-function bList(){var b=M.Builders;return b&&b.list?b.list:[]}
+ 
+var B_OFF=1;
+function bList(){var b=M.Builders;return !B_OFF&&b&&b.list?b.list:[]}
 function bSec(){var b=M.Builders||{},l=bList(),one=l.length==1?l[0]:null;
  return{t:b.title||(one&&one.title)||"Armar",i:b.intro||(one&&one.intro)||""}}
  
