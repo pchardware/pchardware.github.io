@@ -2681,7 +2681,10 @@ function fltCur(g){
  var col=function(i){var m={};its.forEach(function(s){var n=fNum(g.r[s][i]);if(n&&n.n>0)m[s]=n.n});return m},
   pos=function(nm){return g.f.findIndex(function(y){return y[0]===nm})},
   addS=function(c,k,nm,i,sn){var m=col(i);if(Object.keys(m).length<2)return;var j=c.t?pos(c.t):-1;
-   srt.push({name:nm,label:c.lb||k,sn:c.pp?"":sn,o:+c.o||99,v:m,asc:!!(c.a||c.pp),pp:!!c.pp,tv:j>=0?col(j):null,ta:!!c.ta})};
+   
+
+   var gj=c.g&&c.gr?pos(c.g):-1,gm=null;if(gj>=0){gm={};its.forEach(function(s){var q=c.gr.indexOf(String(g.r[s][gj]));if(q>=0)gm[s]=q})}
+   srt.push({name:nm,label:c.lb||k,sn:c.pp?"":sn,o:+c.o||99,v:m,asc:!!(c.a||c.pp),pp:!!c.pp,tv:j>=0?col(j):null,ta:!!c.ta,gv:gm})};
  g.f.forEach(function(x,i){var c=x[2];if(!c)return;var k=x[0],rows=[];
   (c.ord||[]).forEach(function(e,n){if(e&&e.lb)addS(e,k,k+"~"+(n+1),i,"")});if(!c.at)return;
   its.forEach(function(s){var v=g.r[s][i];if(v!=null&&v!=="")rows.push([s,String(v)])});if(!rows.length)return;
@@ -3102,7 +3105,7 @@ function list(){
   
  var svv=sv&&function(p){var n=sv.v[p.slug];if(n==null)return null;if(!sv.pp)return n;var q=px(p);return q>0?q/n:null},
   scmp=function(x,y,asc){return x==null?(y==null?0:1):y==null?-1:asc?x-y:y-x};
- res.sort(sv?function(a,b){return scmp(svv(a),svv(b),sv.asc)||(sv.tv?scmp(sv.tv[a.slug],sv.tv[b.slug],sv.ta):0)||b.u-a.u}:F.sort=="asc"?function(a,b){return px(a)-px(b)}:F.sort=="desc"?function(a,b){return px(b)-px(a)}:function(a,b){return b.u-a.u});
+ res.sort(sv?function(a,b){return(sv.gv?scmp(sv.gv[a.slug],sv.gv[b.slug],true):0)||scmp(svv(a),svv(b),sv.asc)||(sv.tv?scmp(sv.tv[a.slug],sv.tv[b.slug],sv.ta):0)||b.u-a.u}:F.sort=="asc"?function(a,b){return px(a)-px(b)}:F.sort=="desc"?function(a,b){return px(b)-px(a)}:function(a,b){return b.u-a.u});
   
  var lk=[F.category,F.subcategory,F.feature,F.search,F.sort,hm,FX&&fltN()?JSON.stringify(FS):""].join("|");if(lk!=LK){LK=lk;LN=pgSize()}LR=res;LN=cut(LN);
  $("grid").innerHTML=(!hm&&!F.category&&!F.feature&&!F.search&&res.length&&bList().length?bPromo():"")+res.slice(0,LN).map(card).join("")+
