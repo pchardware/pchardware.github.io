@@ -618,10 +618,17 @@ function paint() {
       return '<span role="img" aria-label="' + String(m.m).replace(".", ",") + " de " + n + '" style="position:relative;display:inline-block;vertical-align:-1px;margin-right:7px;width:' + w + 'px;height:13px">' +
         sv("rgba(127,127,127,.22)") + '<span style="position:absolute;left:0;top:0;bottom:0;overflow:hidden;width:' + x + 'px">' + sv("#3b82f6") + "</span></span>";
     };
+    
+
+    var jv = function (c) {
+      var j = c.p && typeof c.p == "object" && c.p.j;
+      if (!j) return esc(c.v);
+      return (j.l ? "<b>" + esc(j.l) + "</b>" : esc(c.v)) + (j.s ? ' <span style="display:inline-block;color:var(--mut);font-weight:400">' + esc(j.s) + "</span>" : "");
+    };
     var valHtml = function (c, hp) {
       var ps = hp ? hp.parts(c) : [];
-      if (!ps.length) return gm(c.p) + esc(c.v);
-      return gm(c.p) + '<span class="xchl" data-xhp="' + hp.id + '">' + esc(c.v) + "</span>";
+      if (!ps.length) return gm(c.p) + jv(c);
+      return gm(c.p) + '<span class="xchl" data-xhp="' + hp.id + '">' + jv(c) + "</span>";
     };
     
 
